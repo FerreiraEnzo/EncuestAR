@@ -1,6 +1,6 @@
 import csv
 import os
-from P6_universitario import traducir_universitario
+from traductores import traducir_ch04, traducir_nivel_educacion, traducir_condicion_laboral, traducir_universitario, traducir_tipo_hogar, traducir_material_techumbre, traducir_densidad_hogar, traducir_condicion_habitabilidad
 
 def armar_columnas():
     archivo_original = 'archCombinado.txt'
