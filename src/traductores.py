@@ -10,6 +10,15 @@ def traducir_universitario(fila):
             valor = 0
     return valor
 
+def traducir_material_techumbre(fila):
+    v4 = 48
+    valor = "no aplica"
+    if int(fila[v4] >= 5 and int(fila[v4] <= 7)):
+        valor = "material precario"
+    elif int(fila[v4] >=1 and int(fila[v4] <= 4)):
+        valor = "material durable"
+    return valor
+
 
 def traducir_tipo_hogar(row):
     if row[HABITANTES] == "1":
