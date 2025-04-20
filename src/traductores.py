@@ -10,23 +10,25 @@ def traducir_universitario(fila):
             valor = 0
     return valor
 
+
 def traducir_material_techumbre(fila):
     v4 = 48
     valor = "no aplica"
     if int(fila[v4] >= 5 and int(fila[v4] <= 7)):
         valor = "material precario"
-    elif int(fila[v4] >=1 and int(fila[v4] <= 4)):
+    elif int(fila[v4] >= 1 and int(fila[v4] <= 4)):
         valor = "material durable"
     return valor
 
 
 def traducir_tipo_hogar(row):
     if row[HABITANTES] == "1":
-        return "Unipersonal"
+        tipo = "Unipersonal"
     elif row[HABITANTES] in ["2", "3", "4"]:
-        return "Nuclear"
+        tipo = "Nuclear"
     else:
-        return "Extendido"
+        tipo = "Extendido"
+    return tipo
 
 
 def traducir_densidad_hogar(row):
@@ -35,8 +37,9 @@ def traducir_densidad_hogar(row):
     else:
         cant = int(row[HABITANTES])
     if cant < 1:
-        return "Bajo"
+        densidad = "Bajo"
     elif (cant >= 1) and (cant <= 2):
-        return "Medio"
+        densidad = "Medio"
     else:
-        return "Alto"
+        densidad = "Alto"
+    return densidad
