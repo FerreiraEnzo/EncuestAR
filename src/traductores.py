@@ -1,4 +1,4 @@
-from constants import HABITANTES, AMBIENTES, CH06, NIVEL_ED, v4
+from constants import HABITANTES, AMBIENTES, CH06, NIVEL_ED, v4, ESTADO, CAT_OCUP
 
 def traducir_nivel_educacion(fila):
     valor = int(fila[NIVEL_ED])
@@ -56,3 +56,22 @@ def traducir_densidad_hogar(row):
     else:
         densidad = "Alto"
     return densidad
+
+def traducir_condicion_laboral(fila):
+    
+    estado = int(fila[ESTADO])
+    cat_ocup = int(fila[CAT_OCUP])
+    
+    match estado:
+        case 1:
+            if(cat_ocup in [1,2]):
+                valor = "Ocupado autónomo"
+            elif cat_ocup in [3,4,9]:
+                valor = "Ocupado dependiente"
+        case 2:
+            valor = "Desocupado"
+        case 3:
+            valor = "Inactivo"
+        case 4:
+            valor = "Fuera de categoria/sin informacion"
+    return valor
