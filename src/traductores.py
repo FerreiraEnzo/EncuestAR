@@ -1,4 +1,4 @@
-from constants import HABITANTES, AMBIENTES, CH06, NIVEL_ED, v4, ESTADO, CAT_OCUP
+from constants import HABITANTES, AMBIENTES, CH06, NIVEL_ED, v4, ESTADO, CAT_OCUP, CH04
 
 def traducir_nivel_educacion(fila):
     valor = int(fila[NIVEL_ED])
@@ -75,3 +75,6 @@ def traducir_condicion_laboral(fila):
         case 4:
             valor = "Fuera de categoria/sin informacion"
     return valor
+
+def traducir_ch04(fila):
+    return "Masculino" if int(fila[CH04]) == 1 else "Femenino"
