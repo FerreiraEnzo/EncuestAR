@@ -1,4 +1,4 @@
-from constants import HABITANTES, AMBIENTES, CH06, NIVEL_ED, v4, ESTADO, CAT_OCUP, CH04
+from constants import HABITANTES, AMBIENTES, CH06, NIVEL_ED, V4, ESTADO, CAT_OCUP, CH04
 
 def traducir_nivel_educacion(fila):
     valor = int(fila[NIVEL_ED])
@@ -27,9 +27,9 @@ def traducir_universitario(fila):
 
 def traducir_material_techumbre(fila):
     valor = "no aplica"
-    if int(fila[v4] >= 5 and int(fila[v4] <= 7)):
+    if int(fila[V4] >= 5 and int(fila[V4] <= 7)):
         valor = "material precario"
-    elif int(fila[v4] >= 1 and int(fila[v4] <= 4)):
+    elif int(fila[V4] >= 1 and int(fila[V4] <= 4)):
         valor = "material durable"
     return valor
 
