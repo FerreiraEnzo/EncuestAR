@@ -1,5 +1,19 @@
 from constants import HABITANTES, AMBIENTES, CH06, NIVEL_ED
 
+def traducir_nivel_educacion(fila):
+    valor = int(fila[NIVEL_ED])
+    descripciones = {
+        1: "Primario incompleto",
+        2: "Primario completo",
+        3: "Secundario incompleto",
+        4: "Secundario completo",
+        5: "Superior o Universitario",
+        6: "Superior o Universitario",
+        7: "Sin informacion",
+        9: "Sin informacion"
+    }
+    resultado = descripciones[valor]
+    return resultado
 
 def traducir_universitario(fila):
     valor = 2
