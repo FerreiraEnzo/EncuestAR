@@ -1,4 +1,4 @@
-from constants import HABITANTES, AMBIENTES, CH06, NIVEL_ED, V4, ESTADO, CAT_OCUP, CH04
+from constants import HABITANTES, AMBIENTES, CH06, NIVEL_ED, V4, ESTADO, CAT_OCUP, CH04, IV6, IV7, IV8, IV9, IV10
 
 def traducir_nivel_educacion(fila):
     valor = int(fila[NIVEL_ED])
@@ -78,3 +78,51 @@ def traducir_condicion_laboral(fila):
 
 def traducir_ch04(fila):
     return "Masculino" if int(fila[CH04]) == 1 else "Femenino"
+
+def traducir_condicion_habitabilidad(fila):
+    agua = int(fila[IV6])
+    origen_agua = int(fila[IV7])
+    tiene_baño = int(fila[IV8])
+    ubic_baño = int(fila[IV9])
+    tipo_baño = int(fila[IV10])
+
+    # Evaluacion de condiciones de habitabilidad: se definen variables booleanas para cada nivel
+    condicion_buena = (
+        agua == 1
+        and origen_agua == 1
+        and tiene_baño == 1
+        and ubic_baño == 1
+        and tipo_baño == 1
+        )
+    
+    condicion_saludable = (
+        agua in [1, 2] 
+        and origen_agua in [1, 2] 
+        and tiene_baño == 1
+        and ubic_baño in [1, 2]
+        and tipo_baño in [1, 2]
+        )
+    
+    condicion_regular = (
+        agua in [2, 3]
+        and origen_agua == 2
+        and tiene_baño == 1
+        and ubic_baño in [2, 3]
+        and tipo_baño == 3
+        )
+    
+    condicion_insuficiente = (
+        tiene_baño == 2
+        or (agua == 3 and origen_agua == 3)
+        )
+    
+    if condicion_insuficiente:
+        resultado = "Insuficiente"
+    elif condicion_regular:
+        resultado = "Regular"
+    elif condicion_saludable:
+        resultado = "Saludable"
+    else:
+        resultado = "Buena"
+    
+    return resultado
