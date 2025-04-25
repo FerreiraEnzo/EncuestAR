@@ -12,16 +12,16 @@ DEFAULT_OUT = OUT_DIRECTORY / "archCombinado.csv"
 TEMP_FILE = DATA_PATH / "temp.csv"
 
 # indices de columnas
-HABITANTES = 64
 AMBIENTES = 11
-CH06 = 13
-NIVEL_ED = 26
-V4 = 47
-ESTADO = 27
 CAT_OCUP = 28
 CH04 = 11
+CH06 = 13
+ESTADO = 27
+HABITANTES = 64
 IV6 = 16
 IV7 = 17
 IV8 = 19
 IV9 = 20
 IV10 = 21
+NIVEL_ED = 26
+V4 = 47
