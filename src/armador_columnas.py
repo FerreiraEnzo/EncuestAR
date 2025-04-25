@@ -22,21 +22,24 @@ def armar_columnas_ind():
         ) as f_out:
             reader = csv.reader(f_in, delimiter=";")
             writer = csv.writer(f_out, delimiter=";")
-            encabezado = next(reader)
-            encabezado.extend(
-                ["CH04_str", "NIVEL_ED_str", "CONDICION_LABORAL", "UNIVERSITARIO"]
-            )  # agrega las nuevas columnas
-            writer.writerow(encabezado)
-            for fila in reader:
-                fila.extend(
-                    [
-                        traducir_ch04(fila),
-                        traducir_nivel_educacion(fila),
-                        traducir_condicion_laboral(fila),
-                        traducir_universitario(fila),
-                    ]
-                )  # se agregan los datos de las nuevas columnas
-                writer.writerow(fila)
+            try:
+                encabezado = next(reader)
+                encabezado.extend(
+                    ["CH04_str", "NIVEL_ED_str", "CONDICION_LABORAL", "UNIVERSITARIO"]
+                )  # agrega las nuevas columnas
+                writer.writerow(encabezado)
+                for fila in reader:
+                    fila.extend(
+                        [
+                            traducir_ch04(fila),
+                            traducir_nivel_educacion(fila),
+                            traducir_condicion_laboral(fila),
+                            traducir_universitario(fila),
+                        ]
+                    )  # se agregan los datos de las nuevas columnas
+                    writer.writerow(fila)
+            except StopIteration:
+                print("Archivo vacio.")
         try:
             os.replace(TEMP_FILE, INDIVIDUAL_FILE)
         except PermissionError:
