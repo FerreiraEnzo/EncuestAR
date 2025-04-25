@@ -9,6 +9,15 @@ from constants import (
 
 
 def diferenciarArch(path, start):
+    """Agrega a una lista los archivos que empiecen con el parametro "start".
+
+    Args:
+        path (str): Path sobre el que busca los archivos.
+        start (str): El nombre con el que tienen que empezar los archivos.
+
+    Returns:
+        list: Lista con todos los nombres de los archivos que cumplen dicha condicion
+    """
     files = []
     for archivo in os.listdir(path):
         if archivo.startswith(start):
@@ -17,6 +26,12 @@ def diferenciarArch(path, start):
 
 
 def UnirArchivos(archivos, salidaFinal=DEFAULT_OUT):
+    """Une los archivos de la lista pasada por parametro y lo pone en el path de salidaFinal.
+
+    Args:
+        archivos (list): lista de los archivos a unir.
+        salidaFinal (str): Path donde se guardan los archivos. Si no se coloca ninguna salida la salida default es DEFAULT_OUT
+    """
     ok = True
     try:
         with open(salidaFinal, "w", newline="") as salida:

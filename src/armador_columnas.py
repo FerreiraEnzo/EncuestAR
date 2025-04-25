@@ -15,6 +15,7 @@ from constants import TEMP_FILE, INDIVIDUAL_FILE, HOGAR_FILE
 
 
 def armar_columnas_ind():
+    """Arma las columnas de Individuales pedidas en el tp integrador del archivo Individuales.csv"""
     try:
         with open(INDIVIDUAL_FILE, "r", newline="", encoding="utf-8") as f_in, open(
             TEMP_FILE, "w", newline="", encoding="utf-8"
@@ -49,32 +50,36 @@ def armar_columnas_ind():
 
 
 def armar_columnas_hog():
+    """Arma las columnas de Hogares pedidias en el tp integrador del archivo Hogares.csv"""
     try:
         with open(HOGAR_FILE, "r", newline="", encoding="utf-8") as f_in, open(
             TEMP_FILE, "w", newline="", encoding="utf-8"
         ) as f_out:
             reader = csv.reader(f_in, delimiter=";")
             writer = csv.writer(f_out, delimiter=";")
-            encabezado = next(reader)
-            encabezado.extend(
-                [
-                    "TIPO_HOGAR",
-                    "MATERIAL_TECHUMBRE",
-                    "DENSIDAD_HOGAR",
-                    "CONDICION_DE_HABITABILIDAD",
-                ]
-            )  # agrega las nuevas columnas
-            writer.writerow(encabezado)
-            for fila in reader:
-                fila.extend(
+            try:
+                encabezado = next(reader)
+                encabezado.extend(
                     [
-                        traducir_tipo_hogar(fila),
-                        traducir_material_techumbre(fila),
-                        traducir_densidad_hogar(fila),
-                        traducir_condicion_habitabilidad(fila),
+                        "TIPO_HOGAR",
+                        "MATERIAL_TECHUMBRE",
+                        "DENSIDAD_HOGAR",
+                        "CONDICION_DE_HABITABILIDAD",
                     ]
-                )  # se agregan los datos de las nuevas columnas
-                writer.writerow(fila)
+                )  # agrega las nuevas columnas
+                writer.writerow(encabezado)
+                for fila in reader:
+                    fila.extend(
+                        [
+                            traducir_tipo_hogar(fila),
+                            traducir_material_techumbre(fila),
+                            traducir_densidad_hogar(fila),
+                            traducir_condicion_habitabilidad(fila),
+                        ]
+                    )  # se agregan los datos de las nuevas columnas
+                    writer.writerow(fila)
+            except StopIteration:
+                print("Archivo vacio.")
         try:
             os.replace(TEMP_FILE, HOGAR_FILE)
         except PermissionError:
