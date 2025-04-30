@@ -13,8 +13,45 @@ from constants import (
     BAÑO,
     HABITANTES,
     INDIVIDUAL_FILE,
+    NUM_AÑO,
+    TRIMESTRE,
+    ESTADO
 )
 
+def procesar3():
+    """Procesa dataset de individuos y determina el período con menor desocupación de personas.
+
+    Identifica las personas desocupadas, y construye un diccionario donde la clave es una tupla
+    (año, trimestre) y el valor es la cantidad de personas desocupadas en ese período.
+    """
+    desocupados_por_periodo = {}
+    try:
+        with open(INDIVIDUAL_FILE, 'r', newline='', encoding='utf-8') as archivo:
+            reader = csv.reader(archivo, delimiter=';')
+            try:
+                next(reader)
+                for fila in reader:
+                    año = int(fila[NUM_AÑO])
+                    trim = int(fila[TRIMESTRE])
+                    est = int(fila[ESTADO])
+
+                    if est == 2:
+                        # Tupla para acceder a cada año y trimestre
+                        clave = (año, trim)
+                        if clave not in desocupados_por_periodo:
+                            desocupados_por_periodo[clave] = int(fila[PONDERA_INDIVIDUO])
+                        else:
+                            desocupados_por_periodo[clave]+= int(fila[PONDERA_INDIVIDUO])
+
+                if desocupados_por_periodo:
+                    # Devuelve un iterable donde cada elemento es una tupla de tipo ((año, trimestre), cant_desocupados)
+                    menor_desoc = min(desocupados_por_periodo.items(), key=lambda x: x[1])
+                    print(f"La menor desocupación fue en el año: {menor_desoc[0][0]}, trimestre: {menor_desoc[0][1]} con {menor_desoc[1]} personas desocupadas")
+
+            except StopIteration:
+                print("El archivo está vacío.")
+    except PermissionError:
+        print("No tienes permisos para leer este archivo. Verifica los permisos y volvé a intentar.")
 
 def procesar5(diccionario, fila):
     """Actualiza la informacion de un diccionario de aglomerados que guarda la cantidad de vivientas y tambien aquellas cuales solo sean ocupadas por sus propietarios
@@ -126,5 +163,6 @@ def procesar7():
 
 
 if __name__ == "__main__":
-    armardic5y6()
-    procesar7()
+    #armardic5y6()
+    #procesar7()
+    procesar3()
