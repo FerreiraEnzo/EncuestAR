@@ -1,43 +1,130 @@
 import csv
-from constants import CH12, aglomerado_hogar, aglomerado_individuo, totalviviendas, viviendaspropias, viviendas2ocupsinbano, pondera_hogar, pondera_individuo
+from constants import (
+    CH12,
+    AGLOMERADO_HOGAR,
+    AGLOMERADO_INDIVIDUO,
+    TOTALVIVIENDAS,
+    VIVIENDASPROPIAS,
+    OCUPSINBAÑO,
+    PONDERA_HOGAR,
+    PONDERA_INDIVIDUO,
+    II7,
+    HOGAR_FILE,
+    BAÑO,
+    HABITANTES,
+    INDIVIDUAL_FILE,
+)
 
-def armardic5y6 ():
+
+def procesar5(diccionario, fila):
+    """Actualiza la informacion de un diccionario de aglomerados que guarda la cantidad de vivientas y tambien aquellas cuales solo sean ocupadas por sus propietarios
+    (pos 0 y 1).
+
+    Args:
+        diccionario (dic): Informacion de los aglomerados.
+        fila (list): Linea en mi archivo sobre la cual voy a actualizar mi diccionario.
+    """
+    # II7 -> 1 o 2 = propietario
+    # regimen de tenencia
+    valor = int(fila[PONDERA_HOGAR])
+    # pos 0 = total pondera
+    # pos 1 = total de propietarios por region
+    diccionario[fila[AGLOMERADO_HOGAR]][TOTALVIVIENDAS] += valor
+    if fila[II7] in ["1", "2"]:
+        diccionario[fila[AGLOMERADO_HOGAR]][VIVIENDASPROPIAS] += valor
+
+
+def procesar6(diccionario, fila):
+    """Actualiza la informacion de un diccionario de aglomerados que guarda datos de la cantidad de viviendas por aglomerado que tenganmás de dos ocupantes
+    y sin baño. Informar también la cantidad de ellas.
+
+    Args:
+        diccionario (dic): Informacion de los aglomerados.
+        fila (list): Linea en mi archivo sobre la cual voy a actualizar mi diccionario.
+    """
+    valor = int(fila[PONDERA_HOGAR])
+    # II7 -> 4, 5, 6 o 7 = ocupante
+    if (
+        (fila[II7] in ["4", "5", "6", "7"])
+        and (fila[BAÑO] == "4")
+        and (int(fila[HABITANTES]) >= 2)
+    ):
+        diccionario[fila[AGLOMERADO_HOGAR]][OCUPSINBAÑO] += valor
+
+
+def armardic5y6():
+    """Crea un diccionario separado por aglomerados y en base a este calcula:
+    -De cada aglomerado el porcentaje de viviendas ocupadas por sus propietarios.
+    -el aglomerado con mayor cantidad de viviendas con más de dos ocupantes y sin baño.
+    """
     dic_aglomerados = {}
     try:
-        with open('hogar.csv', 'r', newline='', encoding='utf-8') as archivo:
-            reader = csv.reader(archivo, delimiter=';')
+        with open(HOGAR_FILE, "r", newline="", encoding="utf-8") as archivo:
+            reader = csv.reader(archivo, delimiter=";")
             try:
                 next(reader)  # Saltar la primera fila (encabezados)
                 for fila in reader:
-                    agl = fila[aglomerado_hogar]
+                    agl = fila[AGLOMERADO_HOGAR]
                     if agl not in dic_aglomerados:
                         dic_aglomerados[agl] = [0, 0, 0]
                     procesar5(dic_aglomerados, fila)
                     procesar6(dic_aglomerados, fila)
+                print("/" * 10, "Viviendas ocupadas por los propietarios", "/" * 10)
+                for aglomerado, valores in dic_aglomerados.items():
+                    print(
+                        f"-Aglomerado {aglomerado}: {((valores[VIVIENDASPROPIAS] / valores[TOTALVIVIENDAS])* 100):.2f}%"
+                    )
+                maximo = max(dic_aglomerados.items(), key=lambda x: x[1][2])
+                print(
+                    f"El aglomerado con mayor cantidad de viviendas con más de dos ocupantes y sin baño es {maximo[0]} con un total de {maximo[1][OCUPSINBAÑO]} viviendas."
+                )
             except StopIteration:
                 print("El archivo está vacío.")
+    except FileNotFoundError:
+        print(
+            "El archivo que quieres abrir no existe, porfavor, vuelve a intentarlo nuevamente y asegurate de tener dicho archivo."
+        )
     except PermissionError:
-        print("No tienes permisos para escribir este archivo, por favor inténtalo de nuevo y asegúrate de tener dichos permisos.")
+        print(
+            "No tienes permisos para escribir este archivo, por favor inténtalo de nuevo y asegúrate de tener dichos permisos."
+        )
 
-def procesar7 ():
+
+def procesar7():
+    """Crea un diccionario separado por aglomerados y en base a este calcula el porcentaje de personas que hayan cursado al
+    menos en nivel universitario o superior.
+    """
     dic_aglomerados = {}
     try:
-        with open('individuales.csv', 'r', newline='', encoding='utf-8') as archivo:
-            reader = csv.reader(archivo, delimiter=';')
+        with open(INDIVIDUAL_FILE, "r", newline="", encoding="utf-8") as archivo:
+            reader = csv.reader(archivo, delimiter=";")
             try:
                 next(reader)
                 for fila in reader:
-                    agl = fila[aglomerado_individuo]
+                    agl = fila[AGLOMERADO_INDIVIDUO]
                     if agl not in dic_aglomerados:
-                        dic_aglomerados[agl] = [0,0]
-                    dic_aglomerados[agl][0] += int(fila[pondera_individuo])
-                    if fila[CH12] in  ['7', '8']:
-                        dic_aglomerados[agl][1] += int(fila[pondera_individuo])
+                        dic_aglomerados[agl] = [0, 0]
+                    dic_aglomerados[agl][0] += int(fila[PONDERA_INDIVIDUO])
+                    if fila[CH12] in ["7", "8"]:
+                        dic_aglomerados[agl][1] += int(fila[PONDERA_INDIVIDUO])
                 for agl in dic_aglomerados:
-                    terciario = dic_aglomerados[agl][1]
+                    terciario = dic_aglomerados[agl][1] / dic_aglomerados[agl][0] * 100
                     if terciario > 0:
-                        print(f"aglomerado: {agl} tiene {terciario} personas con terciario")
+                        print(
+                            f"aglomerado: {agl} tiene {terciario:.2f}% que  hayan cursado al menos en nivel universitario o superior."
+                        )
             except StopIteration:
                 print("El archivo está vacío.")
+    except FileNotFoundError:
+        print(
+            "El archivo que quieres abrir no existe, porfavor, vuelve a intentarlo nuevamente y asegurate de tener dicho archivo."
+        )
     except PermissionError:
-        print("No tienes permisos para escribir este archivo, por favor inténtalo de nuevo y asegúrate de tener dichos permisos.")
+        print(
+            "No tienes permisos para escribir este archivo, por favor inténtalo de nuevo y asegúrate de tener dichos permisos."
+        )
+
+
+if __name__ == "__main__":
+    armardic5y6()
+    procesar7()

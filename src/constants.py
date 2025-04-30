@@ -26,14 +26,17 @@ IV10 = 21
 NIVEL_ED = 26
 V4 = 47
 
-#indices seccion b
-aglomerado_hogar = 7
-aglomerado_individuo = 8
-pondera_hogar = 8
-pondera_individuo = 9
+# indices seccion b
+II7 = 37
+AGLOMERADO_HOGAR = 7
+AGLOMERADO_INDIVIDUO = 8
+PONDERA_HOGAR = 8
+PONDERA_INDIVIDUO = 9
 CH12 = 19
+BAÑO = 41  # II9
+HABITANTES = 64
 
-#indices diccionario 5 y 6
-totalviviendas = 0
-viviendaspropias = 1
-viviendas2ocupsinbano = 2
+# indices diccionario 5 y 6
+TOTALVIVIENDAS = 0
+VIVIENDASPROPIAS = 1
+OCUPSINBAÑO = 2
