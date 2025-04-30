@@ -5,7 +5,7 @@ DATA_PATH = Path(__file__).parent.parent
 FILE_DIRECTORY = DATA_PATH / "files"
 # path de salida(merge)
 OUT_DIRECTORY = DATA_PATH / "data_out"
-INDIVIDUAL_FILE = OUT_DIRECTORY / "indivuduales.csv"
+INDIVIDUAL_FILE = OUT_DIRECTORY / "individuales.csv"
 HOGAR_FILE = OUT_DIRECTORY / "hogares.csv"
 DEFAULT_OUT = OUT_DIRECTORY / "archCombinado.csv"
 # path de archivos temporales
@@ -35,6 +35,8 @@ PONDERA_INDIVIDUO = 9
 CH12 = 19
 BAÑO = 41  # II9
 HABITANTES = 64
+NUM_AÑO = 1
+TRIMESTRE = 2
 
 # indices diccionario 5 y 6
 TOTALVIVIENDAS = 0
