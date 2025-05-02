@@ -37,6 +37,8 @@ BAÑO = 41  # II9
 HABITANTES = 64
 NUM_AÑO = 1
 TRIMESTRE = 2
+EDAD_INDIV = 13
+CH09 = 16
 
 # indices diccionario 5 y 6
 TOTALVIVIENDAS = 0

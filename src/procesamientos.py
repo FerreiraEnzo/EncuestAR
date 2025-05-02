@@ -15,8 +15,66 @@ from constants import (
     INDIVIDUAL_FILE,
     NUM_AÑO,
     TRIMESTRE,
-    ESTADO
+    ESTADO,
+    EDAD_INDIV,
+    CH09
 )
+
+def procesar1():
+    """Esta funcion procesa el dataset de individuos y determina año a año el porcentaje de personas mayores a 6 años
+    que saben y no saben leer y escribir, tomando solo el último trimestre disponible de cada año.
+    """
+    personas_por_periodo = {}
+
+    try:
+        with open(INDIVIDUAL_FILE, 'r', newline='', encoding='utf-8') as archivo:
+            reader = csv.reader(archivo, delimiter=';')
+            try:
+                next(reader)  # Omitir la cabecera
+                for fila in reader:
+                    año = int(fila[NUM_AÑO])
+                    trim = int(fila[TRIMESTRE])
+                    edad = int(fila[EDAD_INDIV])
+                    alfabetizado = int(fila[CH09])
+                    pondera = float(fila[PONDERA_INDIVIDUO])
+
+                    if edad > 6:
+                        clave = (año, trim)
+                        if clave not in personas_por_periodo:
+                            personas_por_periodo[clave] = {"saben": 0, "no_saben": 0}
+                        
+                        if alfabetizado == 1:
+                            personas_por_periodo[clave]["saben"] += pondera
+                        elif alfabetizado == 2:
+                            personas_por_periodo[clave]["no_saben"] += pondera
+
+                # Reorganizo para quedarme solo con el último trimestre por año
+                ultimos_trim = {}
+                for (año, trim), datos in personas_por_periodo.items():
+                    if año not in ultimos_trim or trim > ultimos_trim[año][0]:
+                        ultimos_trim[año] = (trim, datos)
+
+                # Muestro resultados
+                for año in sorted(ultimos_trim.keys()):
+                    trim, datos = ultimos_trim[año]
+                    saben = datos["saben"]
+                    no_saben = datos["no_saben"]
+                    total = saben + no_saben
+
+                  
+                    porcentaje_saben = (saben / total) * 100
+                    porcentaje_no_saben = (no_saben / total) * 100
+                    print(f"Año {año} (Trimestre {trim}):")
+                    print(f"  Porcentaje que sabe leer y escribir: {porcentaje_saben:.2f}%")
+                    print(f"  Porcentaje que NO sabe leer y escribir: {porcentaje_no_saben:.2f}%")
+        
+            except StopIteration:
+                print("El archivo está vacío.")
+    except FileNotFoundError:
+        print("No se encontró el archivo. Verifica la ruta.")
+    except PermissionError:
+        print("No tienes permisos para leer este archivo. Verifica los permisos.")
+
 
 def procesar3():
     """Procesa dataset de individuos y determina el período con menor desocupación de personas.
