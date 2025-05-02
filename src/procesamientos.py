@@ -53,6 +53,49 @@ def procesar3():
     except PermissionError:
         print("No tienes permisos para leer este archivo. Verifica los permisos y volvé a intentar.")
 
+def obtener_periodo_reciente(path):
+    """
+    Devuelve el año y trimestre más reciente del archivo.
+
+    Args:
+        path: archivo csv que voy a procesar, puede tomar dos valores: INDIVIDUAL_FILE y HOGAR_FILE.
+    """
+    max_año = -1
+    max_trim = -1
+    try:
+        with open(path, 'r', newline='', encoding='utf-8') as archivo:
+            #reader = csv.reader(archivo, delimiter=';')
+            try:
+                encabezado = archivo.readline().strip().split(';')
+                idx_año = encabezado.index('ANO4')
+                idx_trim = encabezado.index('TRIMESTRE')
+                
+                for linea in archivo:
+                    columnas = linea.strip().split(';')
+                    año = int(columnas[idx_año])
+                    trim = int(columnas[idx_trim])
+
+                    if (año > max_año) or (año == max_año and trim > max_trim):
+                        max_año = año
+                        max_trim = trim      
+            except StopIteration:
+                print("El archivo está vacío.")  
+            #try:
+                #next(reader) 
+               # for fila in reader:
+                  #  año = int(fila[NUM_AÑO])
+                 #   trim = int(fila[TRIMESTRE])
+
+               # if (año > max_año) or (año == max_año and trim > max_trim):
+                #    max_año = año
+                #    max_trim = trim
+            #except StopIteration:
+                #print("El archivo está vacío.")
+    except PermissionError:
+        print("No se pudo acceder al archivo.")
+        
+    return (max_año, max_trim)
+
 def procesar5(diccionario, fila):
     """Actualiza la informacion de un diccionario de aglomerados que guarda la cantidad de vivientas y tambien aquellas cuales solo sean ocupadas por sus propietarios
     (pos 0 y 1).
@@ -165,4 +208,5 @@ def procesar7():
 if __name__ == "__main__":
     #armardic5y6()
     #procesar7()
-    procesar3()
+    #procesar3()
+    procesar4()
