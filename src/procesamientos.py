@@ -84,6 +84,20 @@ def obtener_periodo_reciente(path):
 
     return (max_año, max_trim)
 
+def procesar4():
+    """
+    Procesa los archivos de hogares e individuos para generar un ranking de los 5 aglomerados
+    con mayor porcentaje de hogares con dos o más personas con estudios universitarios completos.
+    """
+    periodo_indiv = obtener_periodo_reciente(INDIVIDUAL_FILE)
+    periodo_hogar = obtener_periodo_reciente(HOGAR_FILE)
+    
+    if periodo_indiv and periodo_hogar:
+        print(f"Último período individuales: Año {periodo_indiv[0]}, trimestre {periodo_indiv[1]}")
+        print(f"Último período hogares: Año {periodo_hogar[0]}, trimestre {periodo_hogar[1]}")       
+    else:
+        print("No se pudo obtener el período más reciente de alguno de los dos archivos.")
+
 def procesar5(diccionario, fila):
     """Actualiza la informacion de un diccionario de aglomerados que guarda la cantidad de vivientas y tambien aquellas cuales solo sean ocupadas por sus propietarios
     (pos 0 y 1).
