@@ -271,6 +271,31 @@ def contar_hogares_por_aglomerado(path, periodo_hogar, hogares_validos):
     
     return total_hogares, hogares_validos_por_aglo
 
+def calcular_ranking(hogares_validos_por_aglo, total_hogares):
+    """
+    Calcula el porcentaje de hogares válidos sobre el total de hogares por aglomerado y muestra un ranking con los primeros 5 aglomerados con mayor porcentaje.
+
+    Args:
+        hogares_validos_por_aglo: Diccionario que almacena la cantidad de hogares válidos por aglomerado.
+        total_hogares: Diccionario que almacena la cantidad de hogares en total de cada aglomerado.
+    """
+    porcentajes = {}
+
+    for aglo in hogares_validos_por_aglo:
+        total = total_hogares.get(aglo, 0)
+        if total > 0:
+            porcentaje = (hogares_validos_por_aglo[aglo] / total) * 100
+            porcentajes[aglo] = porcentaje
+
+    # Tomo el diccionario de porcentajes como una lista de tuplas, y lo ordeno de mayor a menor. Me quedo con los primeros 5
+    ranking = sorted(porcentajes.items(), key=lambda x: x[1], reverse=True)[:5]
+
+    print("\nRanking 5 aglomerados con mayor porcentaje de hogares con al menos dos ocupantes con estudios superiores completos:")
+    for pos, elem in enumerate(ranking, start=1):
+        aglomerado = elem[0]
+        porcentaje = elem[1]
+        print(f"{pos}. Aglomerado {aglomerado}: {porcentaje:.2f}%")
+
 def procesar4():
     """
     Procesa los archivos de hogares e individuos para generar un ranking de los 5 aglomerados
@@ -288,8 +313,7 @@ def procesar4():
     hogares_validos = contar_personas_nivel6(INDIVIDUAL_FILE, periodo_indiv)
 
     total_hogares, hogares_validos_por_aglo = contar_hogares_por_aglomerado(HOGAR_FILE, periodo_hogar, hogares_validos)
-    print("Total por aglomerado:", total_hogares)
-    print("Válidos por aglomerado:", hogares_validos_por_aglo)
+    calcular_ranking(hogares_validos_por_aglo, total_hogares)
 
 
 def procesar5(diccionario, fila):
