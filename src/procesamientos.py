@@ -229,6 +229,48 @@ def contar_personas_nivel6(path, periodo_indiv):
                 hogares_validos[clave] = aglomerado
     return hogares_validos
 
+def contar_hogares_por_aglomerado(path, periodo_hogar, hogares_validos):
+    """
+    Recorre el archivo de hogares y contabiliza los hogares que tienen al menos 2 personas con nivel educativo 6 (superior universitario completo) y
+    la cantidad total de hogares por aglomerado.
+
+    Args:
+        path: Ruta al archivo de hogares.
+        periodo_hogar: Tupla (año, trimestre) con el período más reciente.
+        hogares_validos: Diccionario cuyas claves son tuplas (CODUSU, NRO_HOGAR) de hogares válidos, y sus valores indican el aglomerado.
+
+    Returns:
+        total_hogares: Diccionario que contabiliza la cantidad de hogares en total de cada aglomerado.
+        hogares_validos_por_aglo: Diccionario que contabiliza la cantidad de hogares válidos por aglomerado
+    """
+    total_hogares = {}
+    hogares_validos_por_aglo = {}
+
+    with open(path, 'r', newline='', encoding='utf-8') as archivo:
+        reader = csv.reader(archivo, delimiter=';')
+        next(reader)
+       
+        for fila in reader:
+            año = int(fila[NUM_AÑO])
+            trim = int(fila[TRIMESTRE])
+            if (año, trim) != periodo_hogar:
+                continue
+
+            codusu = fila[CODUSU]
+            nro_hogar = int(fila[NRO_HOGAR])
+            aglomerado = int(fila[AGLOMERADO_HOGAR])
+            pondera = int(fila[PONDERA_HOGAR])
+            clave = (codusu, nro_hogar)
+            
+            # Sumo al total general de hogares el valor de pondera
+            total_hogares[aglomerado] = total_hogares.get(aglomerado, 0) + pondera
+
+            # Si ese (codusu, nro_hogar) está en hogares_validos, lo agrego al nuevo diccionario y le sumo pondera
+            if clave in hogares_validos:
+                hogares_validos_por_aglo[aglomerado] = hogares_validos_por_aglo.get(aglomerado, 0) + pondera
+    
+    return total_hogares, hogares_validos_por_aglo
+
 def procesar4():
     """
     Procesa los archivos de hogares e individuos para generar un ranking de los 5 aglomerados
@@ -244,9 +286,11 @@ def procesar4():
         print("No se pudo obtener el período más reciente de alguno de los dos archivos.")
 
     hogares_validos = contar_personas_nivel6(INDIVIDUAL_FILE, periodo_indiv)
-    # Chequeo que funcione y calcule bien
-    for clave, aglomerado in hogares_validos.items():
-        print(f"Hogar: {clave}, Aglomerado: {aglomerado}")
+
+    total_hogares, hogares_validos_por_aglo = contar_hogares_por_aglomerado(HOGAR_FILE, periodo_hogar, hogares_validos)
+    print("Total por aglomerado:", total_hogares)
+    print("Válidos por aglomerado:", hogares_validos_por_aglo)
+
 
 def procesar5(diccionario, fila):
     """Actualiza la informacion de un diccionario de aglomerados que guarda la cantidad de vivientas y tambien aquellas cuales solo sean ocupadas por sus propietarios
