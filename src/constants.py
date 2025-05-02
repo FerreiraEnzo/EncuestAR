@@ -39,6 +39,8 @@ NUM_AÑO = 1
 TRIMESTRE = 2
 EDAD_INDIV = 13
 CH09 = 16
+CH15 = 22
+CH12 = 19
 
 # indices diccionario 5 y 6
 TOTALVIVIENDAS = 0

@@ -17,7 +17,10 @@ from constants import (
     TRIMESTRE,
     ESTADO,
     EDAD_INDIV,
-    CH09
+    CH09,
+    CH15,
+    CH12
+
 )
 
 def procesar1():
@@ -74,6 +77,44 @@ def procesar1():
         print("No se encontró el archivo. Verifica la ruta.")
     except PermissionError:
         print("No tienes permisos para leer este archivo. Verifica los permisos.")
+
+def procesar2(año_ingresado, trim_ingresado):
+    """ Esta funcion procesa el dataset de individuos, recibe un año y un trimestre ingresado 
+        por el usuario y calcula el porcentaje de personas no nacidas en Argentina
+        que hayan cursado nivel universitario o superior en dicho año y trimestre.
+    """
+    import csv
+
+    total = 0
+    superior = 0
+
+    try:
+        with open(INDIVIDUAL_FILE, 'r', newline='', encoding='utf-8') as archivo:
+            reader = csv.reader(archivo, delimiter=';')
+            try:
+                next(reader) 
+                for fila in reader:
+                    año = int(fila[NUM_AÑO])
+                    trim = int(fila[TRIMESTRE])
+                    pais_nac = int(fila[CH15])
+                    nivel = int(fila[CH12])
+                    pondera = int(fila[PONDERA_INDIVIDUO])
+
+                    if año == año_ingresado and trim == trim_ingresado:
+                        if pais_nac == 4 or pais_nac == 5:
+                            total += pondera
+                            if nivel == 3 or nivel == 7 or nivel == 8:
+                                superior += pondera
+
+                if total > 0:
+                    porcentaje = (superior / total) * 100
+                    print(f"\nEn {año_ingresado} trimestre {trim_ingresado}:")
+                    print(f" Porcentaje de extranjeros con nivel universitario o superior: {porcentaje:.2f}%")
+                
+            except StopIteration:
+                print("El archivo está vacío.")
+    except PermissionError:
+        print("No tienes permisos para leer este archivo. Verifica los permisos y volvé a intentar.")
 
 
 def procesar3():
