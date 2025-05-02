@@ -64,7 +64,6 @@ def obtener_periodo_reciente(path):
     max_trim = -1
     try:
         with open(path, 'r', newline='', encoding='utf-8') as archivo:
-            #reader = csv.reader(archivo, delimiter=';')
             try:
                 encabezado = archivo.readline().strip().split(';')
                 idx_año = encabezado.index('ANO4')
@@ -80,20 +79,9 @@ def obtener_periodo_reciente(path):
                         max_trim = trim      
             except StopIteration:
                 print("El archivo está vacío.")  
-            #try:
-                #next(reader) 
-               # for fila in reader:
-                  #  año = int(fila[NUM_AÑO])
-                 #   trim = int(fila[TRIMESTRE])
-
-               # if (año > max_año) or (año == max_año and trim > max_trim):
-                #    max_año = año
-                #    max_trim = trim
-            #except StopIteration:
-                #print("El archivo está vacío.")
     except PermissionError:
         print("No se pudo acceder al archivo.")
-        
+
     return (max_año, max_trim)
 
 def procesar5(diccionario, fila):
