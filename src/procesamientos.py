@@ -19,8 +19,10 @@ from constants import (
     EDAD_INDIV,
     CH09,
     CH15,
-    CH12
-
+    CH12,
+    NIVEL_ED,
+    CODUSU,
+    NRO_HOGAR
 )
 
 def procesar1():
@@ -115,7 +117,6 @@ def procesar2(año_ingresado, trim_ingresado):
                 print("El archivo está vacío.")
     except PermissionError:
         print("No tienes permisos para leer este archivo. Verifica los permisos y volvé a intentar.")
-
 
 def procesar3():
     """Procesa dataset de individuos y determina el período con menor desocupación de personas.

@@ -41,6 +41,8 @@ EDAD_INDIV = 13
 CH09 = 16
 CH15 = 22
 CH12 = 19
+CODUSU = 0
+NRO_HOGAR = 3
 
 # indices diccionario 5 y 6
 TOTALVIVIENDAS = 0
