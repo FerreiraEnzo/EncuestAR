@@ -84,6 +84,10 @@ def procesar2(año_ingresado, trim_ingresado):
     """ Esta funcion procesa el dataset de individuos, recibe un año y un trimestre ingresado 
         por el usuario y calcula el porcentaje de personas no nacidas en Argentina
         que hayan cursado nivel universitario o superior en dicho año y trimestre.
+
+        Args: 
+            año_ingresado: año elegido por el usuario.
+            trim_ingresado: trimestre elegido por el usuario.
     """
     import csv
 
@@ -155,10 +159,13 @@ def procesar3():
 
 def obtener_periodo_reciente(path):
     """
-    Devuelve el año y trimestre más reciente del archivo.
+    Recorre el archivo y calcula el año y trimestre más reciente.
 
     Args:
-        path: archivo csv que voy a procesar, puede tomar dos valores: INDIVIDUAL_FILE y HOGAR_FILE.
+        path: ruta al archivo csv que voy a procesar, puede tomar dos valores: INDIVIDUAL_FILE y HOGAR_FILE.
+    
+    Returns:
+        Una tupla (año, trimestre) que referencia al período más reciente encontrado.
     """
     max_año = -1
     max_trim = -1
@@ -184,6 +191,44 @@ def obtener_periodo_reciente(path):
 
     return (max_año, max_trim)
 
+def contar_personas_nivel6(path, periodo_indiv):
+    """
+    Recorre el archivo de individuos y devuelve los hogares que tienen al menos 2 personas con nivel educativo 6 (superior universitario completo).
+
+    Args:
+        path: ruta al archivo de individuos.
+        periodo_indiv: tupla (año, trimestre) con el período más reciente.
+
+    Returns:
+        Un diccionario con clave (CODUSU, NRO_HOGAR) y valor num de aglomerado, que solo incluye hogares con 2 o más personas con nivel educativo 6.
+    """
+    hogares_nivel6 = {}
+    hogares_validos = {}
+    with open(path, 'r', newline='', encoding='utf-8') as archivo:
+        reader = csv.reader(archivo, delimiter=';')
+        next(reader) 
+
+        for fila in reader:
+            año = int(fila[NUM_AÑO])
+            trim = int(fila[TRIMESTRE])
+
+            # Filtro, solo me interesan los datos del período más reciente
+            if (año, trim) != periodo_indiv:
+                continue
+
+            if (int(fila[NIVEL_ED]) == 6):
+                codusu = fila[CODUSU]
+                num_hogar = int(fila[NRO_HOGAR])
+                aglomerado = int(fila[AGLOMERADO_INDIVIDUO])
+            
+            clave = (codusu, num_hogar)
+            hogares_nivel6[clave] = hogares_nivel6.get(clave, 0) + 1
+
+            # Si tiene 2 o más, guardo datos del hogar en otra estructura
+            if (hogares_nivel6[clave] == 2):
+                hogares_validos[clave] = aglomerado
+    return hogares_validos
+
 def procesar4():
     """
     Procesa los archivos de hogares e individuos para generar un ranking de los 5 aglomerados
@@ -197,6 +242,11 @@ def procesar4():
         print(f"Último período hogares: Año {periodo_hogar[0]}, trimestre {periodo_hogar[1]}")       
     else:
         print("No se pudo obtener el período más reciente de alguno de los dos archivos.")
+
+    hogares_validos = contar_personas_nivel6(INDIVIDUAL_FILE, periodo_indiv)
+    # Chequeo que funcione y calcule bien
+    for clave, aglomerado in hogares_validos.items():
+        print(f"Hogar: {clave}, Aglomerado: {aglomerado}")
 
 def procesar5(diccionario, fila):
     """Actualiza la informacion de un diccionario de aglomerados que guarda la cantidad de vivientas y tambien aquellas cuales solo sean ocupadas por sus propietarios
