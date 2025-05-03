@@ -484,6 +484,15 @@ def procesar8():
     return regiones_ordenadas.sort(key=lambda x: x[1], reverse=True)
 
 def procesar10():
+    """
+    Lee un archivo CSV con datos individuales y calcula el porcentaje de personas
+    mayores de 18 años con nivel educativo superior (nivel 3) para dos aglomerados
+    seleccionados por el usuario, agrupado por año y trimestre.
+
+    Muestra los resultados en una tabla por consola.
+
+    Maneja errores si el archivo no existe, está vacío o no se puede leer.
+    """
     try:
         with open(INDIVIDUAL_FILE, "r", newline="", encoding="utf-8") as archivo:
             reader = csv.reader(archivo, delimiter=";")
