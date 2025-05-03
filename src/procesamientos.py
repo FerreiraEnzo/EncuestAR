@@ -531,9 +531,56 @@ def procesar10():
     except PermissionError:
         print("No tienes permisos para leer este archivo. Verifica los permisos y volvé a intentar.")
 
+def obtener_jubilados(ult_trimestre):
+    """
+    Recorre el archivo individuos y crea un diccionario de jubilados para un trimestre específico.
+
+    Un jubilado se identifica por tener CAT_INAC == 1.  
+    La clave del diccionario es (codusu, nro_hogar) y el valor es su ponderador.
+
+    Args:
+        ult_trimestre: Tupla (año, trimestre) que indica el período a filtrar.
+
+    Returns:
+        jubilados: Diccionario que almacena los jubilados del período indicado.
+    """
+
+    jubilados = {}
+    try:
+        with open(INDIVIDUAL_FILE, 'r', newline='', encoding='utf-8') as archivo:
+            try:
+                reader = csv.reader(archivo, delimiter=';')
+                next(reader) 
+
+                for fila in reader:
+                        año = int(fila[NUM_AÑO])
+                        trim = int(fila[TRIMESTRE])
+                        
+                        if (año, trim) != ult_trimestre:
+                            continue
+                        if int(fila[CAT_INAC]) == 1:  # jubilado
+                            codusu = fila[CODUSU]
+                            num_hogar = int(fila[NRO_HOGAR])
+                            pondera = int(fila[PONDERA_INDIVIDUO])
+                            # Si es jubilado, agrego el hogar y su pondera al diccionario
+                            clave = (codusu, num_hogar)
+                            jubilados[clave] = pondera
+            except StopIteration:
+                print("El archivo está vacío.")
+    except FileNotFoundError:
+        print("No se encontró el archivo. Verifica la ruta.")
+    except PermissionError:
+        print("No tienes permisos para leer este archivo. Verifica los permisos y volvé a intentar.")
+    return jubilados
+
 def procesar12():
+    """
+    Procesa ambos archivos y calcula e imprime el porcentaje de jubilados
+    que viven en vivienda insuficiente por aglomerado en el último trimestre.
+    """
     periodo_indiv = obtener_periodo_reciente(INDIVIDUAL_FILE)
     periodo_hogar = obtener_periodo_reciente(HOGAR_FILE)
+    cant_jubilados = obtener_jubilados(periodo_indiv)
 
 if __name__ == "__main__":
     procesar12()
