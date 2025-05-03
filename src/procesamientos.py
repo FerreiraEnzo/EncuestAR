@@ -25,7 +25,9 @@ from constants import (
     NRO_HOGAR,
     REGION,
     CH06,
-    NIVEL_ED
+    NIVEL_ED,
+    CAT_INAC,
+    COND_HABITABILIDAD
 )
 
 def procesar1():
@@ -323,9 +325,6 @@ def procesar4():
     else:
         print("No se pudo obtener el período más reciente de alguno de los dos archivos.")
 
-  
-
-
 def procesar5(diccionario, fila):
     """Actualiza la informacion de un diccionario de aglomerados que guarda la cantidad de vivientas y tambien aquellas cuales solo sean ocupadas por sus propietarios
     (pos 0 y 1).
@@ -532,10 +531,9 @@ def procesar10():
     except PermissionError:
         print("No tienes permisos para leer este archivo. Verifica los permisos y volvé a intentar.")
 
+def procesar12():
+    periodo_indiv = obtener_periodo_reciente(INDIVIDUAL_FILE)
+    periodo_hogar = obtener_periodo_reciente(HOGAR_FILE)
 
 if __name__ == "__main__":
-    #armardic5y6()
-    #procesar7()
-    #procesar3()
-    #procesar4()
-    procesar10()
+    procesar12()
