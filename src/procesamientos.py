@@ -23,7 +23,9 @@ from constants import (
     NIVEL_ED,
     CODUSU,
     NRO_HOGAR,
-    REGION
+    REGION,
+    CH06,
+    NIVEL_ED
 )
 
 def procesar1():
@@ -122,6 +124,8 @@ def procesar2(año_ingresado, trim_ingresado):
                 print("El archivo está vacío.")
     except PermissionError:
         print("No tienes permisos para leer este archivo. Verifica los permisos y volvé a intentar.")
+    except FileNotFoundError:
+        print("No se encontró el archivo. Verifica la ruta.")
 
 def procesar3():
     """Procesa dataset de individuos y determina el período con menor desocupación de personas.
@@ -157,6 +161,8 @@ def procesar3():
                 print("El archivo está vacío.")
     except PermissionError:
         print("No tienes permisos para leer este archivo. Verifica los permisos y volvé a intentar.")
+    except FileNotFoundError: 
+        print("No se encontró el archivo. Verifica la ruta.")
 
 def obtener_periodo_reciente(path):
     """
@@ -189,6 +195,8 @@ def obtener_periodo_reciente(path):
                 print("El archivo está vacío.")  
     except PermissionError:
         print("No se pudo acceder al archivo.")
+    except FileNotFoundError:
+        print("No se encontró el archivo. Verifica la ruta.")
 
     return (max_año, max_trim)
 
@@ -307,14 +315,15 @@ def procesar4():
     
     if periodo_indiv and periodo_hogar:
         print(f"Último período individuales: Año {periodo_indiv[0]}, trimestre {periodo_indiv[1]}")
-        print(f"Último período hogares: Año {periodo_hogar[0]}, trimestre {periodo_hogar[1]}")       
+        print(f"Último período hogares: Año {periodo_hogar[0]}, trimestre {periodo_hogar[1]}")    
+        hogares_validos = contar_personas_nivel6(INDIVIDUAL_FILE, periodo_indiv)
+
+        total_hogares, hogares_validos_por_aglo = contar_hogares_por_aglomerado(HOGAR_FILE, periodo_hogar, hogares_validos)
+        calcular_ranking(hogares_validos_por_aglo, total_hogares)     
     else:
         print("No se pudo obtener el período más reciente de alguno de los dos archivos.")
 
-    hogares_validos = contar_personas_nivel6(INDIVIDUAL_FILE, periodo_indiv)
-
-    total_hogares, hogares_validos_por_aglo = contar_hogares_por_aglomerado(HOGAR_FILE, periodo_hogar, hogares_validos)
-    calcular_ranking(hogares_validos_por_aglo, total_hogares)
+  
 
 
 def procesar5(diccionario, fila):
@@ -383,7 +392,7 @@ def armardic5y6():
                 print("El archivo está vacío.")
     except FileNotFoundError:
         print(
-            "El archivo que quieres abrir no existe, porfavor, vuelve a intentarlo nuevamente y asegurate de tener dicho archivo."
+            "No se encontró el archivo. Verifica la ruta."
         )
     except PermissionError:
         print(
@@ -418,7 +427,7 @@ def procesar7():
                 print("El archivo está vacío.")
     except FileNotFoundError:
         print(
-            "El archivo que quieres abrir no existe, porfavor, vuelve a intentarlo nuevamente y asegurate de tener dicho archivo."
+            "No se encontró el archivo. Verifica la ruta."
         )
     except PermissionError:
         print(
@@ -474,9 +483,50 @@ def procesar8():
 
     return regiones_ordenadas.sort(key=lambda x: x[1], reverse=True)
 
+def procesar10():
+    try:
+        with open(INDIVIDUAL_FILE, "r", newline="", encoding="utf-8") as archivo:
+            reader = csv.reader(archivo, delimiter=";")
+            try:
+                next(reader)
+                a = int(input("ingrese un aglomerado a:"))
+                b = int(input("ingrese un aglomerado b:"))
+                aglomerados_deseados = [a, b]
+                diccionario = {}
+                solo_aglomerados = list(filter(lambda fila: int(fila[AGLOMERADO_INDIVIDUO]) in aglomerados_deseados, reader))
+                total = 0
+                cumple = 1
+                for fila in solo_aglomerados:
+                    año = int(fila[NUM_AÑO])
+                    trim = int(fila[TRIMESTRE])
+                    aglo = int(fila[AGLOMERADO_INDIVIDUO])
+                    if año not in diccionario:
+                        diccionario[año] = {}
+                    if trim not in diccionario[año]:
+                        diccionario[año][trim] = {}
+                    if aglo not in diccionario[año][trim]:
+                        diccionario[año][trim][aglo] = [0, 0]
+                    diccionario[año][trim][aglo][total] += int(fila[PONDERA_INDIVIDUO])
+                    if int(fila[CH06]) >= 18 and int(fila[NIVEL_ED]) == 3:
+                        diccionario[año][trim][aglo][cumple] += int(fila[PONDERA_INDIVIDUO])
+                print(f"{'Año':^10}{'Trimestre':^15}{'Aglomerado A':>23}{'Aglomerado B':>20}")
+                print("-" * 71)
+                for año, trimestres in diccionario.items():
+                    for trimestre, aglomerados in trimestres.items():
+                        porcentaje_a = diccionario[año][trimestre][a][cumple] / diccionario[año][trimestre][a][total]  * 100
+                        porcentaje_b = diccionario[año][trimestre][b][cumple] / diccionario[año][trimestre][b][total]  * 100
+                        print(f"{año:^10}{trimestre:^15}{porcentaje_a:>19.2f}%{porcentaje_b:>19.2f}%")
+            except StopIteration:
+                print("El archivo está vacío.")
+    except FileNotFoundError:
+        print("No se encontró el archivo. Verifica la ruta.")
+    except PermissionError:
+        print("No tienes permisos para leer este archivo. Verifica los permisos y volvé a intentar.")
+
 
 if __name__ == "__main__":
     #armardic5y6()
     #procesar7()
     #procesar3()
-    procesar4()
+    #procesar4()
+    procesar10()
