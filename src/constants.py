@@ -43,6 +43,7 @@ CH15 = 22
 CH12 = 19
 CODUSU = 0
 NRO_HOGAR = 3
+REGION = 5
 
 # indices diccionario 5 y 6
 TOTALVIVIENDAS = 0
