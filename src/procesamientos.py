@@ -544,7 +544,6 @@ def obtener_jubilados(ult_trimestre):
     Returns:
         jubilados: Diccionario que almacena los jubilados del período indicado.
     """
-
     jubilados = {}
     try:
         with open(INDIVIDUAL_FILE, 'r', newline='', encoding='utf-8') as archivo:
@@ -573,6 +572,53 @@ def obtener_jubilados(ult_trimestre):
         print("No tienes permisos para leer este archivo. Verifica los permisos y volvé a intentar.")
     return jubilados
 
+def cant_jubilados_aglomerado(ult_trimestre, jubilados):
+    """
+    Calcula la cantidad de jubilados por aglomerado, tanto el total de jubilados
+    como los que viven en vivienda insuficiente.
+
+    Args:
+        ult_trimestre: Tupla (año, trimestre) que indica el período a filtrar.
+        jubilados: Diccionario que almacena datos de hogar y cantidades ponderadas de jubilados.
+
+    Returns:
+        estadisticas_aglomerado: Diccionario con cantidades ponderadas de jubilados (el total y las
+	    que cumplen con condición de habitabilidad = 'Insuficiente')
+    """
+    estadisticas_aglomerado = {}
+    try:
+        with open(HOGAR_FILE, 'r', newline='', encoding='utf-8') as archivo:
+            reader = csv.reader(archivo, delimiter=';')
+            next(reader)  
+
+            for fila in reader:
+                    año = int(fila[NUM_AÑO])
+                    trim = int(fila[TRIMESTRE])
+                    if (año, trim) != ult_trimestre:
+                        continue
+
+                    codusu = fila[CODUSU]
+                    num_hogar = int(fila[NRO_HOGAR])
+                    aglomerado = int(fila[AGLOMERADO_HOGAR])
+                    cond_habitabilidad = fila[COND_HABITABILIDAD]
+
+                    clave = (codusu, num_hogar)
+                    if clave in jubilados:
+                        pondera_indiv = jubilados[clave]
+
+                        if aglomerado not in estadisticas_aglomerado:
+                            estadisticas_aglomerado[aglomerado] = {'total_pondera': 0, 'insuf_pondera': 0}
+
+                        estadisticas_aglomerado[aglomerado]['total_pondera'] += pondera_indiv
+
+                        if cond_habitabilidad == 'Insuficiente':
+                            estadisticas_aglomerado[aglomerado]['insuf_pondera'] += pondera_indiv
+    except FileNotFoundError:
+        print("No se encontró el archivo de hogares.")
+    except PermissionError:
+        print("No tienes permisos para leer este archivo.")
+    return estadisticas_aglomerado
+
 def procesar12():
     """
     Procesa ambos archivos y calcula e imprime el porcentaje de jubilados
@@ -581,6 +627,7 @@ def procesar12():
     periodo_indiv = obtener_periodo_reciente(INDIVIDUAL_FILE)
     periodo_hogar = obtener_periodo_reciente(HOGAR_FILE)
     cant_jubilados = obtener_jubilados(periodo_indiv)
+    jubilados_por_aglomerado = cant_jubilados_aglomerado(periodo_hogar, cant_jubilados)
 
 if __name__ == "__main__":
     procesar12()
