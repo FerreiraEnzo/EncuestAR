@@ -619,6 +619,19 @@ def cant_jubilados_aglomerado(ult_trimestre, jubilados):
         print("No tienes permisos para leer este archivo.")
     return estadisticas_aglomerado
 
+def mostrar_porcentajes(jubilados_por_aglomerado):
+    """
+    Calcula e imprime por aglomerado el porcentaje de jubilados que viven en vivienda insuficiente.
+
+    Args:
+        jubilados_por_aglomerado: Diccionario con cantidades ponderadas de jubilados.
+    """
+    for aglomerado, datos in jubilados_por_aglomerado.items():
+        total = datos['total_pondera']
+        insuf = datos['insuf_pondera']
+        porcentaje = ((insuf / total) * 100) if total > 0 else 0
+        print(f"Aglomerado {aglomerado}: {porcentaje:.2f}% de jubilados con vivienda insuficiente")
+
 def procesar12():
     """
     Procesa ambos archivos y calcula e imprime el porcentaje de jubilados
@@ -628,6 +641,7 @@ def procesar12():
     periodo_hogar = obtener_periodo_reciente(HOGAR_FILE)
     cant_jubilados = obtener_jubilados(periodo_indiv)
     jubilados_por_aglomerado = cant_jubilados_aglomerado(periodo_hogar, cant_jubilados)
+    mostrar_porcentajes(jubilados_por_aglomerado)
 
 if __name__ == "__main__":
     procesar12()
