@@ -22,7 +22,8 @@ from constants import (
     CH12,
     NIVEL_ED,
     CODUSU,
-    NRO_HOGAR
+    NRO_HOGAR,
+    REGION
 )
 
 def procesar1():
@@ -423,6 +424,55 @@ def procesar7():
         print(
             "No tienes permisos para escribir este archivo, por favor inténtalo de nuevo y asegúrate de tener dichos permisos."
         )
+
+def procesar8():
+    """Calcula el porcentaje de inquilinos por región y las ordena de forma descendente.
+
+        Returns: Lista de tuplas: (region, porcentaje)
+    """
+    personas_totales = {}
+    personas_inquilinos = {}
+
+    try:
+        with open(HOGAR_FILE, encoding="utf-8") as f:
+            reader = csv.reader(f, delimiter=";")
+            next(reader)
+
+            for fila in reader:
+                region = fila[REGION]
+                tenencia = fila[II7]
+                ix_tot = int(fila[HABITANTES])
+                pondera = int(fila[PONDERA_HOGAR])
+
+                personas = ix_tot * pondera
+
+                #   Se acumula totales por región
+                if region not in personas_totales:
+                    personas_totales[region] = 0
+                    personas_inquilinos[region] = 0
+
+                personas_totales[region] += personas
+
+                if tenencia == "3":
+                    personas_inquilinos[region] += personas
+    except FileNotFoundError:
+        print(
+            "El archivo no existe."
+        )
+    except PermissionError:
+        print(
+            "No tienes permisos para leer este archivo."
+        )
+
+    # Se calcula y se ordena por porcentaje descendente
+    regiones_ordenadas = []
+
+    for region, total in personas_totales.items():
+        inquilinos = personas_inquilinos[region]
+        porcentaje = (inquilinos / total) * 100 if total > 0 else 0
+        regiones_ordenadas.append((region, porcentaje))
+
+    return regiones_ordenadas.sort(key=lambda x: x[1], reverse=True)
 
 
 if __name__ == "__main__":
