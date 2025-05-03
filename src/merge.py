@@ -1,6 +1,6 @@
 import csv
 import os
-from constants import (
+from .constants import (
     FILE_DIRECTORY,
     DEFAULT_OUT,
     INDIVIDUAL_FILE,

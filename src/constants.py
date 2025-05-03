@@ -27,6 +27,7 @@ NIVEL_ED = 26
 V4 = 47
 
 # indices seccion b
+ANO4 = 1
 II7 = 37
 AGLOMERADO_HOGAR = 7
 AGLOMERADO_INDIVIDUO = 8
@@ -51,3 +52,6 @@ COND_HABITABILIDAD = 91
 TOTALVIVIENDAS = 0
 VIVIENDASPROPIAS = 1
 OCUPSINBAÑO = 2
+
+# paths de streamlit
+PAGES_DIRECTORY = DATA_PATH / "streamlit" / "pages"
