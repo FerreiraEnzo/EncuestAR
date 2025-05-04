@@ -27,8 +27,12 @@ from constants import (
     CH06,
     NIVEL_ED,
     CAT_INAC,
-    COND_HABITABILIDAD
+    COND_HABITABILIDAD,
+    ANO4,
+    MATERIAL_TECHUMBRE
 )
+
+from funciones_de_procesar import obtener_periodo_reciente, contar_personas_nivel6, contar_hogares_por_aglomerado, calcular_ranking, obtener_jubilados, cant_jubilados_aglomerado, mostrar_porcentajes, inicializar, imprimir
 
 def procesar1():
     """Esta funcion procesa el dataset de individuos y determina año a año el porcentaje de personas mayores a 6 años
@@ -166,146 +170,6 @@ def procesar3():
     except FileNotFoundError: 
         print("No se encontró el archivo. Verifica la ruta.")
 
-def obtener_periodo_reciente(path):
-    """
-    Recorre el archivo y calcula el año y trimestre más reciente.
-
-    Args:
-        path: ruta al archivo csv que voy a procesar, puede tomar dos valores: INDIVIDUAL_FILE y HOGAR_FILE.
-    
-    Returns:
-        Una tupla (año, trimestre) que referencia al período más reciente encontrado.
-    """
-    max_año = -1
-    max_trim = -1
-    try:
-        with open(path, 'r', newline='', encoding='utf-8') as archivo:
-            try:
-                encabezado = archivo.readline().strip().split(';')
-                idx_año = encabezado.index('ANO4')
-                idx_trim = encabezado.index('TRIMESTRE')
-                
-                for linea in archivo:
-                    columnas = linea.strip().split(';')
-                    año = int(columnas[idx_año])
-                    trim = int(columnas[idx_trim])
-
-                    if (año > max_año) or (año == max_año and trim > max_trim):
-                        max_año = año
-                        max_trim = trim      
-            except StopIteration:
-                print("El archivo está vacío.")  
-    except PermissionError:
-        print("No se pudo acceder al archivo.")
-    except FileNotFoundError:
-        print("No se encontró el archivo. Verifica la ruta.")
-
-    return (max_año, max_trim)
-
-def contar_personas_nivel6(path, periodo_indiv):
-    """
-    Recorre el archivo de individuos y devuelve los hogares que tienen al menos 2 personas con nivel educativo 6 (superior universitario completo).
-
-    Args:
-        path: ruta al archivo de individuos.
-        periodo_indiv: tupla (año, trimestre) con el período más reciente.
-
-    Returns:
-        Un diccionario con clave (CODUSU, NRO_HOGAR) y valor num de aglomerado, que solo incluye hogares con 2 o más personas con nivel educativo 6.
-    """
-    hogares_nivel6 = {}
-    hogares_validos = {}
-    with open(path, 'r', newline='', encoding='utf-8') as archivo:
-        reader = csv.reader(archivo, delimiter=';')
-        next(reader) 
-
-        for fila in reader:
-            año = int(fila[NUM_AÑO])
-            trim = int(fila[TRIMESTRE])
-
-            # Filtro, solo me interesan los datos del período más reciente
-            if (año, trim) != periodo_indiv:
-                continue
-
-            if (int(fila[NIVEL_ED]) == 6):
-                codusu = fila[CODUSU]
-                num_hogar = int(fila[NRO_HOGAR])
-                aglomerado = int(fila[AGLOMERADO_INDIVIDUO])
-            
-            clave = (codusu, num_hogar)
-            hogares_nivel6[clave] = hogares_nivel6.get(clave, 0) + 1
-
-            # Si tiene 2 o más, guardo datos del hogar en otra estructura
-            if (hogares_nivel6[clave] == 2):
-                hogares_validos[clave] = aglomerado
-    return hogares_validos
-
-def contar_hogares_por_aglomerado(path, periodo_hogar, hogares_validos):
-    """
-    Recorre el archivo de hogares y contabiliza los hogares que tienen al menos 2 personas con nivel educativo 6 (superior universitario completo) y
-    la cantidad total de hogares por aglomerado.
-
-    Args:
-        path: Ruta al archivo de hogares.
-        periodo_hogar: Tupla (año, trimestre) con el período más reciente.
-        hogares_validos: Diccionario cuyas claves son tuplas (CODUSU, NRO_HOGAR) de hogares válidos, y sus valores indican el aglomerado.
-
-    Returns:
-        total_hogares: Diccionario que contabiliza la cantidad de hogares en total de cada aglomerado.
-        hogares_validos_por_aglo: Diccionario que contabiliza la cantidad de hogares válidos por aglomerado
-    """
-    total_hogares = {}
-    hogares_validos_por_aglo = {}
-
-    with open(path, 'r', newline='', encoding='utf-8') as archivo:
-        reader = csv.reader(archivo, delimiter=';')
-        next(reader)
-       
-        for fila in reader:
-            año = int(fila[NUM_AÑO])
-            trim = int(fila[TRIMESTRE])
-            if (año, trim) != periodo_hogar:
-                continue
-
-            codusu = fila[CODUSU]
-            nro_hogar = int(fila[NRO_HOGAR])
-            aglomerado = int(fila[AGLOMERADO_HOGAR])
-            pondera = int(fila[PONDERA_HOGAR])
-            clave = (codusu, nro_hogar)
-            
-            # Sumo al total general de hogares el valor de pondera
-            total_hogares[aglomerado] = total_hogares.get(aglomerado, 0) + pondera
-
-            # Si ese (codusu, nro_hogar) está en hogares_validos, lo agrego al nuevo diccionario y le sumo pondera
-            if clave in hogares_validos:
-                hogares_validos_por_aglo[aglomerado] = hogares_validos_por_aglo.get(aglomerado, 0) + pondera
-    
-    return total_hogares, hogares_validos_por_aglo
-
-def calcular_ranking(hogares_validos_por_aglo, total_hogares):
-    """
-    Calcula el porcentaje de hogares válidos sobre el total de hogares por aglomerado y muestra un ranking con los primeros 5 aglomerados con mayor porcentaje.
-
-    Args:
-        hogares_validos_por_aglo: Diccionario que almacena la cantidad de hogares válidos por aglomerado.
-        total_hogares: Diccionario que almacena la cantidad de hogares en total de cada aglomerado.
-    """
-    porcentajes = {}
-
-    for aglo in hogares_validos_por_aglo:
-        total = total_hogares.get(aglo, 0)
-        if total > 0:
-            porcentaje = (hogares_validos_por_aglo[aglo] / total) * 100
-            porcentajes[aglo] = porcentaje
-
-    # Tomo el diccionario de porcentajes como una lista de tuplas, y lo ordeno de mayor a menor. Me quedo con los primeros 5
-    ranking = sorted(porcentajes.items(), key=lambda x: x[1], reverse=True)[:5]
-
-    print("\nRanking 5 aglomerados con mayor porcentaje de hogares con al menos dos ocupantes con estudios superiores completos:")
-    for pos, elem in enumerate(ranking, start=1):
-        aglomerado = elem[0]
-        porcentaje = elem[1]
-        print(f"{pos}. Aglomerado {aglomerado}: {porcentaje:.2f}%")
 
 def procesar4():
     """
@@ -341,25 +205,6 @@ def procesar5(diccionario, fila):
     diccionario[fila[AGLOMERADO_HOGAR]][TOTALVIVIENDAS] += valor
     if fila[II7] in ["1", "2"]:
         diccionario[fila[AGLOMERADO_HOGAR]][VIVIENDASPROPIAS] += valor
-
-
-def procesar6(diccionario, fila):
-    """Actualiza la informacion de un diccionario de aglomerados que guarda datos de la cantidad de viviendas por aglomerado que tenganmás de dos ocupantes
-    y sin baño. Informar también la cantidad de ellas.
-
-    Args:
-        diccionario (dic): Informacion de los aglomerados.
-        fila (list): Linea en mi archivo sobre la cual voy a actualizar mi diccionario.
-    """
-    valor = int(fila[PONDERA_HOGAR])
-    # II7 -> 4, 5, 6 o 7 = ocupante
-    if (
-        (fila[II7] in ["4", "5", "6", "7"])
-        and (fila[BAÑO] == "4")
-        and (int(fila[HABITANTES]) >= 2)
-    ):
-        diccionario[fila[AGLOMERADO_HOGAR]][OCUPSINBAÑO] += valor
-
 
 def armardic5y6():
     """Crea un diccionario separado por aglomerados y en base a este calcula:
@@ -398,6 +243,22 @@ def armardic5y6():
             "No tienes permisos para escribir este archivo, por favor inténtalo de nuevo y asegúrate de tener dichos permisos."
         )
 
+def procesar6(diccionario, fila):
+    """Actualiza la informacion de un diccionario de aglomerados que guarda datos de la cantidad de viviendas por aglomerado que tenganmás de dos ocupantes
+    y sin baño. Informar también la cantidad de ellas.
+
+    Args:
+        diccionario (dic): Informacion de los aglomerados.
+        fila (list): Linea en mi archivo sobre la cual voy a actualizar mi diccionario.
+    """
+    valor = int(fila[PONDERA_HOGAR])
+    # II7 -> 4, 5, 6 o 7 = ocupante
+    if (
+        (fila[II7] in ["4", "5", "6", "7"])
+        and (fila[BAÑO] == "4")
+        and (int(fila[HABITANTES]) >= 2)
+    ):
+        diccionario[fila[AGLOMERADO_HOGAR]][OCUPSINBAÑO] += valor
 
 def procesar7():
     """Crea un diccionario separado por aglomerados y en base a este calcula el porcentaje de personas que hayan cursado al
@@ -482,7 +343,37 @@ def procesar8():
 
     return regiones_ordenadas.sort(key=lambda x: x[1], reverse=True)
 
-def procesar10():
+def procesar9(seleccion):
+    """Retorna una tabla que contiene la cantidad de personas mayores de edad segun sus estudios alcanzados (no acumulativa) del aglomerado seleccionado.
+
+    Args:
+        seleccion (str): Aglomerado sobre el cual se procesan los datos.
+    """
+    try:
+        aglomerado_x_trim = {}
+        with open(INDIVIDUAL_FILE) as file:
+            reader = csv.reader(file, delimiter=";")
+            next(reader)
+            for row in reader:
+                if int(row[CH06]) >= 18:
+                    aglomerado = row[AGLOMERADO_INDIVIDUO]
+                    año = row[ANO4]
+                    trim = row[TRIMESTRE]
+                    nivel = row[NIVEL_ED]
+                    pondera = int(row[PONDERA_INDIVIDUO])
+
+                    # Inicializar si no existen
+                    inicializar(aglomerado_x_trim, aglomerado, año, trim, nivel)
+
+                    aglomerado_x_trim[aglomerado][año][trim][nivel] += pondera
+        if seleccion in aglomerado_x_trim.keys():
+            imprimir(aglomerado_x_trim[seleccion])
+        else:
+            print("Aglomerado no encontrado.")
+    except PermissionError:
+        print("No tienes permisos para leer este archivo.")
+
+def procesar10(a, b):
     """
     Lee un archivo CSV con datos individuales y calcula el porcentaje de personas
     mayores de 18 años con nivel educativo superior (nivel 3) para dos aglomerados
@@ -497,8 +388,6 @@ def procesar10():
             reader = csv.reader(archivo, delimiter=";")
             try:
                 next(reader)
-                a = int(input("ingrese un aglomerado a:"))
-                b = int(input("ingrese un aglomerado b:"))
                 aglomerados_deseados = [a, b]
                 diccionario = {}
                 solo_aglomerados = list(filter(lambda fila: int(fila[AGLOMERADO_INDIVIDUO]) in aglomerados_deseados, reader))
@@ -531,106 +420,52 @@ def procesar10():
     except PermissionError:
         print("No tienes permisos para leer este archivo. Verifica los permisos y volvé a intentar.")
 
-def obtener_jubilados(ult_trimestre):
-    """
-    Recorre el archivo individuos y crea un diccionario de jubilados para un trimestre específico.
+def procesar11(seleccion):
+    with open(HOGAR_FILE) as file:
+        reader = csv.reader(file, delimiter=";")
+        next(reader)
 
-    Un jubilado se identifica por tener CAT_INAC == 1.  
-    La clave del diccionario es (codusu, nro_hogar) y el valor es su ponderador.
-
-    Args:
-        ult_trimestre: Tupla (año, trimestre) que indica el período a filtrar.
-
-    Returns:
-        jubilados: Diccionario que almacena los jubilados del período indicado.
-    """
-    jubilados = {}
-    try:
-        with open(INDIVIDUAL_FILE, 'r', newline='', encoding='utf-8') as archivo:
-            try:
-                reader = csv.reader(archivo, delimiter=';')
-                next(reader) 
-
-                for fila in reader:
-                        año = int(fila[NUM_AÑO])
-                        trim = int(fila[TRIMESTRE])
-                        
-                        if (año, trim) != ult_trimestre:
-                            continue
-                        if int(fila[CAT_INAC]) == 1:  # jubilado
-                            codusu = fila[CODUSU]
-                            num_hogar = int(fila[NRO_HOGAR])
-                            pondera = int(fila[PONDERA_INDIVIDUO])
-                            # Si es jubilado, agrego el hogar y su pondera al diccionario
-                            clave = (codusu, num_hogar)
-                            jubilados[clave] = pondera
-            except StopIteration:
-                print("El archivo está vacío.")
-    except FileNotFoundError:
-        print("No se encontró el archivo. Verifica la ruta.")
-    except PermissionError:
-        print("No tienes permisos para leer este archivo. Verifica los permisos y volvé a intentar.")
-    return jubilados
-
-def cant_jubilados_aglomerado(ult_trimestre, jubilados):
-    """
-    Calcula la cantidad de jubilados por aglomerado, tanto el total de jubilados
-    como los que viven en vivienda insuficiente.
-
-    Args:
-        ult_trimestre: Tupla (año, trimestre) que indica el período a filtrar.
-        jubilados: Diccionario que almacena datos de hogar y cantidades ponderadas de jubilados.
-
-    Returns:
-        estadisticas_aglomerado: Diccionario con cantidades ponderadas de jubilados (el total y las
-	    que cumplen con condición de habitabilidad = 'Insuficiente')
-    """
-    estadisticas_aglomerado = {}
-    try:
-        with open(HOGAR_FILE, 'r', newline='', encoding='utf-8') as archivo:
-            reader = csv.reader(archivo, delimiter=';')
-            next(reader)  
-
-            for fila in reader:
-                    año = int(fila[NUM_AÑO])
-                    trim = int(fila[TRIMESTRE])
-                    if (año, trim) != ult_trimestre:
-                        continue
-
-                    codusu = fila[CODUSU]
-                    num_hogar = int(fila[NRO_HOGAR])
-                    aglomerado = int(fila[AGLOMERADO_HOGAR])
-                    cond_habitabilidad = fila[COND_HABITABILIDAD]
-
-                    clave = (codusu, num_hogar)
-                    if clave in jubilados:
-                        pondera_indiv = jubilados[clave]
-
-                        if aglomerado not in estadisticas_aglomerado:
-                            estadisticas_aglomerado[aglomerado] = {'total_pondera': 0, 'insuf_pondera': 0}
-
-                        estadisticas_aglomerado[aglomerado]['total_pondera'] += pondera_indiv
-
-                        if cond_habitabilidad == 'Insuficiente':
-                            estadisticas_aglomerado[aglomerado]['insuf_pondera'] += pondera_indiv
-    except FileNotFoundError:
-        print("No se encontró el archivo de hogares.")
-    except PermissionError:
-        print("No tienes permisos para leer este archivo.")
-    return estadisticas_aglomerado
-
-def mostrar_porcentajes(jubilados_por_aglomerado):
-    """
-    Calcula e imprime por aglomerado el porcentaje de jubilados que viven en vivienda insuficiente.
-
-    Args:
-        jubilados_por_aglomerado: Diccionario con cantidades ponderadas de jubilados.
-    """
-    for aglomerado, datos in jubilados_por_aglomerado.items():
-        total = datos['total_pondera']
-        insuf = datos['insuf_pondera']
-        porcentaje = ((insuf / total) * 100) if total > 0 else 0
-        print(f"Aglomerado {aglomerado}: {porcentaje:.2f}% de jubilados con vivienda insuficiente")
+        # filtrar filas por el año seleccionado
+        datos_x_año = [
+            [
+                row[ANO4],
+                row[TRIMESTRE],
+                row[AGLOMERADO_HOGAR],
+                row[PONDERA_HOGAR],
+                row[MATERIAL_TECHUMBRE],
+            ]
+            for row in reader
+            if row[ANO4] == seleccion
+        ]
+    if datos_x_año == []:
+        print("No hay datos para ese año.")
+    else:
+        datos_x_año = sorted(datos_x_año, key=lambda x: x[1], reverse=True)
+        ultimo = datos_x_año[0][1]
+        datos_x_año = filter(lambda x: x[1] == ultimo, datos_x_año)
+        aglomerados = {}
+        for row in datos_x_año:
+            pondera = int(row[3])
+            aglomerado = row[2]
+            techumbre = row[4]
+            if aglomerado not in aglomerados:
+                # [precarias, toltal]
+                aglomerados[aglomerado] = [0, 0]
+            aglomerados[aglomerado][1] += pondera
+            if techumbre == "Material precario":
+                aglomerados[aglomerado][0] += pondera
+        min_aglomerado = min(
+            aglomerados.items(), key=lambda x: (x[1][0] / x[1][1]) * 100
+        )[0]
+        max_aglomerado = max(
+            aglomerados.items(), key=lambda x: (x[1][0] / x[1][1]) * 100
+        )[0]
+        print(
+            f"El aglomerado con mayor porcentaje de viviendas con material precario es: {max_aglomerado}."
+        )
+        print(
+            f"El algomerado con menor porcentaje de viviendas con material precario es: {min_aglomerado}."
+        )
 
 def procesar12():
     """
@@ -644,4 +479,4 @@ def procesar12():
     mostrar_porcentajes(jubilados_por_aglomerado)
 
 if __name__ == "__main__":
-    procesar12()
+    procesar10(3, 6)
