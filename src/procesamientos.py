@@ -478,5 +478,65 @@ def procesar12():
     jubilados_por_aglomerado = cant_jubilados_aglomerado(periodo_hogar, cant_jubilados)
     mostrar_porcentajes(jubilados_por_aglomerado)
 
+def procesar13(anio):
+    """Procesa ambos archivos y cuenta las personas con nivel universitario o superior que viven en
+    una vivienda con condiciones de habitabilidad insuficientes del último trimestre del año recibido
+    por parámetro.
+
+    Args: 
+        Anio(int): año ingresado por el usuario 
+    """
+    hogares_insuficientes = {}
+    total = 0
+    trimestres_disponibles = []
+
+    try:
+        # Leo archivo de hogares
+        with open(HOGAR_FILE, 'r', newline='', encoding='utf-8') as archivo_hogares:
+            reader = csv.reader(archivo_hogares, delimiter=';')
+            try:
+                next(reader) 
+                for fila in reader:
+                    año = int(fila[ANO4])
+                    trim = int(fila[TRIMESTRE])
+                    condicion = int(fila[COND_HABITABILIDAD])  
+
+                    if año == anio and condicion == 4:  
+                        hogares_insuficientes[fila[CODUSU]] = True
+                        if trim not in trimestres_disponibles:
+                            trimestres_disponibles.append(trim)
+            except StopIteration:
+                print("El archivo de hogares está vacío.")
+     
+        # Saco el último trimestre disponible 
+        ultimo_trimestre = max(trimestres_disponibles)
+
+        # Leo archivo de personas
+        with open(INDIVIDUAL_FILE, 'r', newline='', encoding='utf-8') as archivo_personas:
+            reader = csv.reader(archivo_personas, delimiter=';')
+            try:
+                next(reader) 
+                for fila in reader:
+                    año = int(fila[NUM_AÑO])
+                    trim = int(fila[TRIMESTRE])
+                    educ = int(fila[CH12])
+                    codusu = fila[CODUSU]
+                    pondera = int(fila[PONDERA_INDIVIDUO])
+
+                    if año == anio and trim == ultimo_trimestre:
+                        if educ in [6, 7, 8] and codusu in hogares_insuficientes:
+                            total += pondera
+
+                print(f"Cantidad de personas con nivel universitario o superior que viven en viviendas con condición de habitabilidad insuficiente en {anio}, trimestre {ultimo_trimestre}: {total}")
+            except StopIteration:
+                print("El archivo de personas está vacío.")
+
+    except FileNotFoundError:
+        print("No se encontró uno de los archivos. Verifica las rutas.")
+    except PermissionError:
+        print("No tienes permisos para leer uno de los archivos.")
+
+
 if __name__ == "__main__":
     procesar10(3, 6)
+    
