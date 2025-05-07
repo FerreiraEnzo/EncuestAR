@@ -47,6 +47,12 @@ Este proyecto consiste en el **análisis**, **limpieza** y **consulta** de una b
 
   > ❗ Esto es necesario para que la aplicación funcione correctamente en Streamlit, debido a cómo maneja los módulos y rutas.
 
+  en caso de que la pagina no funcione correctamente con este comando:
+    streamlit run streamlit/Inicio.py 
+  deberia hacerlo con este:
+    py -m streamlit run streamlit/Inicio.py
+
+
 ---
 
 ## Algunas aclaraciones - Sección A
