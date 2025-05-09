@@ -363,36 +363,43 @@ def procesar10(a, b):
         )
         total = 0
         cumple = 1
-        for fila in solo_aglomerados:
-            año = int(fila[NUM_AÑO])
-            trim = int(fila[TRIMESTRE])
-            aglo = fila[AGLOMERADO_INDIVIDUO]
-            if año not in diccionario:
-                diccionario[año] = {}
-            if trim not in diccionario[año]:
-                diccionario[año][trim] = {}
-            if aglo not in diccionario[año][trim]:
-                diccionario[año][trim][aglo] = [0, 0]
-            diccionario[año][trim][aglo][total] += int(fila[PONDERA_INDIVIDUO])
-            if int(fila[CH06]) >= 18 and int(fila[NIVEL_ED]) == 3:
-                diccionario[año][trim][aglo][cumple] += int(fila[PONDERA_INDIVIDUO])
-        print(f"{'Año':^10}{'Trimestre':^15}{'Aglomerado A':>23}{'Aglomerado B':>20}")
-        print("-" * 71)
-        for año, trimestres in diccionario.items():
-            for trimestre, aglomerados in trimestres.items():
-                porcentaje_a = (
-                    diccionario[año][trimestre][a][cumple]
-                    / diccionario[año][trimestre][a][total]
-                    * 100
-                )
-                porcentaje_b = (
-                    diccionario[año][trimestre][b][cumple]
-                    / diccionario[año][trimestre][b][total]
-                    * 100
-                )
-                print(
-                    f"{año:^10}{trimestre:^15}{porcentaje_a:>19.2f}%{porcentaje_b:>19.2f}%"
-                )
+        if not solo_aglomerados:
+            print("No hay datos para los aglomerados seleccionados.")
+        elif a in solo_aglomerados[AGLOMERADO_INDIVIDUO] and b not in solo_aglomerados[AGLOMERADO_INDIVIDUO]:
+            print(f"El aglomerado {b} no existe.")
+        elif b in solo_aglomerados[AGLOMERADO_INDIVIDUO]:
+            print(f"El aglomerado {a} no existe.")
+        else:
+            for fila in solo_aglomerados:
+                año = int(fila[NUM_AÑO])
+                trim = int(fila[TRIMESTRE])
+                aglo = fila[AGLOMERADO_INDIVIDUO]
+                if año not in diccionario:
+                    diccionario[año] = {}
+                if trim not in diccionario[año]:
+                    diccionario[año][trim] = {}
+                if aglo not in diccionario[año][trim]:
+                    diccionario[año][trim][aglo] = [0, 0]
+                diccionario[año][trim][aglo][total] += int(fila[PONDERA_INDIVIDUO])
+                if int(fila[CH06]) >= 18 and int(fila[NIVEL_ED]) == 3:
+                    diccionario[año][trim][aglo][cumple] += int(fila[PONDERA_INDIVIDUO])
+            print(f"{'Año':^10}{'Trimestre':^15}{'Aglomerado A':>23}{'Aglomerado B':>20}")
+            print("-" * 71)
+            for año, trimestres in diccionario.items():
+                for trimestre, aglomerados in trimestres.items():
+                    porcentaje_a = (
+                        diccionario[año][trimestre][a][cumple]
+                        / diccionario[año][trimestre][a][total]
+                        * 100
+                    )
+                    porcentaje_b = (
+                        diccionario[año][trimestre][b][cumple]
+                        / diccionario[año][trimestre][b][total]
+                        * 100
+                    )
+                    print(
+                        f"{año:^10}{trimestre:^15}{porcentaje_a:>19.2f}%{porcentaje_b:>19.2f}%"
+                    )
 
 
 def procesar11(seleccion):
@@ -510,4 +517,4 @@ def procesar13(anio):
 
 
 if __name__ == "__main__":
-    procesar10(3, 6)
+    procesar9("-2")
