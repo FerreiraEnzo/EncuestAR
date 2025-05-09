@@ -1,6 +1,6 @@
 import csv
 import os
-from constants import (
+from .constants import (
     FILE_DIRECTORY,
     DEFAULT_OUT,
     INDIVIDUAL_FILE,
@@ -32,29 +32,32 @@ def UnirArchivos(archivos, salidaFinal=DEFAULT_OUT):
         archivos (list): lista de los archivos a unir.
         salidaFinal (str): Path donde se guardan los archivos. Si no se coloca ninguna salida la salida default es DEFAULT_OUT
     """
+
     ok = True
-    try:
+    if os.access(salidaFinal, os.W_OK):
         with open(salidaFinal, "w", newline="") as salida:
             writer = csv.writer(salida, delimiter=";")
             for archivo in archivos:
                 ruta_archivo = os.path.join(FILE_DIRECTORY, archivo)
-                try:
-                    with open(ruta_archivo) as file:
-                        reader = csv.reader(file, delimiter=";")
-                        header = next(reader)
-                        if ok:
-                            writer.writerow(header)
-                            # ok controla que se escriba el encabezado una sola vez
-                            ok = False
-                        for row in reader:
-                            writer.writerow(row)
-                except PermissionError:
+                if not os.path.exists(ruta_archivo):
                     print(
                         f"no se pudo acceder al archivo {ruta_archivo}, si en la proxima ejecucion quieres incorporarlo trata asegurate de tener los permisos suficientes."
                     )
-                except FileNotFoundError:
+                    # saltea la otra parte del codigo
+                    continue
+                if not os.access(ruta_archivo, os.R_OK):
                     print(f"El archivo {ruta_archivo} no fue encontrado.")
-    except PermissionError:
+                    continue
+                with open(ruta_archivo) as file:
+                    reader = csv.reader(file, delimiter=";")
+                    header = next(reader)
+                    if ok:
+                        writer.writerow(header)
+                        # ok controla que se escriba el encabezado una sola vez
+                        ok = False
+                    for row in reader:
+                        writer.writerow(row)
+    else:
         print(
             "No tienes permisos para escribir sobre esta ruta, porfavor intentelo devuelta una vez se asegure que la ruta donde desea escribir sea la correcta"
         )
