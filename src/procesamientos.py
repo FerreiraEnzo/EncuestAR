@@ -39,9 +39,7 @@ from funciones_de_procesar import (
     calcular_ranking,
     obtener_jubilados,
     cant_jubilados_aglomerado,
-    mostrar_porcentajes,
     inicializar,
-    imprimir,
 )
 
 
@@ -76,20 +74,7 @@ def procesar1():
             if año not in ultimos_trim or trim > ultimos_trim[año][0]:
                 ultimos_trim[año] = (trim, datos)
 
-        # Muestro resultados
-        for año in sorted(ultimos_trim.keys()):
-            trim, datos = ultimos_trim[año]
-            saben = datos["saben"]
-            no_saben = datos["no_saben"]
-            total = saben + no_saben
-
-            porcentaje_saben = (saben / total) * 100
-            porcentaje_no_saben = (no_saben / total) * 100
-            print(f"Año {año} (Trimestre {trim}):")
-            print(f"  Porcentaje que sabe leer y escribir: {porcentaje_saben:.2f}%")
-            print(
-                f"  Porcentaje que NO sabe leer y escribir: {porcentaje_no_saben:.2f}%"
-            )
+        return ultimos_trim
 
 
 def procesar2(año_ingresado, trim_ingresado):
@@ -122,11 +107,7 @@ def procesar2(año_ingresado, trim_ingresado):
                         superior += pondera
 
         if total > 0:
-            porcentaje = (superior / total) * 100
-            print(f"\nEn {año_ingresado} trimestre {trim_ingresado}:")
-            print(
-                f" Porcentaje de extranjeros con nivel universitario o superior: {porcentaje:.2f}%"
-            )
+            return (superior / total) * 100
 
 
 def procesar3():
@@ -155,9 +136,7 @@ def procesar3():
         if desocupados_por_periodo:
             # Devuelve un iterable donde cada elemento es una tupla de tipo ((año, trimestre), cant_desocupados)
             menor_desoc = min(desocupados_por_periodo.items(), key=lambda x: x[1])
-            print(
-                f"La menor desocupación fue en el año: {menor_desoc[0][0]}, trimestre: {menor_desoc[0][1]} con {menor_desoc[1]} personas desocupadas"
-            )
+            return menor_desoc
 
 
 def procesar4():
@@ -180,7 +159,8 @@ def procesar4():
         total_hogares, hogares_validos_por_aglo = contar_hogares_por_aglomerado(
             HOGAR_FILE, periodo_hogar, hogares_validos
         )
-        calcular_ranking(hogares_validos_por_aglo, total_hogares)
+        rank = calcular_ranking(hogares_validos_por_aglo, total_hogares)
+        return rank
     else:
         print(
             "No se pudo obtener el período más reciente de alguno de los dos archivos."
@@ -220,15 +200,7 @@ def armardic5y6():
                 dic_aglomerados[agl] = [0, 0, 0]
             procesar5(dic_aglomerados, fila)
             procesar6(dic_aglomerados, fila)
-        print("/" * 10, "Viviendas ocupadas por los propietarios", "/" * 10)
-        for aglomerado, valores in dic_aglomerados.items():
-            print(
-                f"-Aglomerado {aglomerado}: {((valores[VIVIENDASPROPIAS] / valores[TOTALVIVIENDAS])* 100):.2f}%"
-            )
-        maximo = max(dic_aglomerados.items(), key=lambda x: x[1][2])
-        print(
-            f"El aglomerado con mayor cantidad de viviendas con más de dos ocupantes y sin baño es {maximo[0]} con un total de {maximo[1][OCUPSINBAÑO]} viviendas."
-        )
+    return dic_aglomerados
 
 
 def procesar6(diccionario, fila):
@@ -264,12 +236,7 @@ def procesar7():
             dic_aglomerados[agl][0] += int(fila[PONDERA_INDIVIDUO])
             if fila[CH12] in ["7", "8"]:
                 dic_aglomerados[agl][1] += int(fila[PONDERA_INDIVIDUO])
-        for agl in dic_aglomerados:
-            terciario = dic_aglomerados[agl][1] / dic_aglomerados[agl][0] * 100
-            if terciario > 0:
-                print(
-                    f"aglomerado: {agl} tiene {terciario:.2f}% que  hayan cursado al menos en nivel universitario o superior."
-                )
+    return dic_aglomerados
 
 
 def procesar8():
@@ -368,7 +335,7 @@ def procesar10(a, b):
             and b not in solo_aglomerados[AGLOMERADO_INDIVIDUO]
         ):
             print(f"El aglomerado {b} no existe.")
-        elif b in solo_aglomerados[AGLOMERADO_INDIVIDUO]:
+        elif b in solo_aglomerados[AGLOMERADO_INDIVIDUO] and a not in solo_aglomerados[AGLOMERADO_INDIVIDUO]:
             print(f"El aglomerado {a} no existe.")
         else:
             for fila in solo_aglomerados:
@@ -384,25 +351,7 @@ def procesar10(a, b):
                 diccionario[año][trim][aglo][total] += int(fila[PONDERA_INDIVIDUO])
                 if int(fila[CH06]) >= 18 and int(fila[NIVEL_ED]) == 3:
                     diccionario[año][trim][aglo][cumple] += int(fila[PONDERA_INDIVIDUO])
-            print(
-                f"{'Año':^10}{'Trimestre':^15}{'Aglomerado A':>23}{'Aglomerado B':>20}"
-            )
-            print("-" * 71)
-            for año, trimestres in diccionario.items():
-                for trimestre, aglomerados in trimestres.items():
-                    porcentaje_a = (
-                        diccionario[año][trimestre][a][cumple]
-                        / diccionario[año][trimestre][a][total]
-                        * 100
-                    )
-                    porcentaje_b = (
-                        diccionario[año][trimestre][b][cumple]
-                        / diccionario[año][trimestre][b][total]
-                        * 100
-                    )
-                    print(
-                        f"{año:^10}{trimestre:^15}{porcentaje_a:>19.2f}%{porcentaje_b:>19.2f}%"
-                    )
+    return diccionario
 
 
 def procesar11(seleccion):
@@ -462,7 +411,7 @@ def procesar12():
     periodo_hogar = obtener_periodo_reciente(HOGAR_FILE)
     cant_jubilados = obtener_jubilados(periodo_indiv)
     jubilados_por_aglomerado = cant_jubilados_aglomerado(periodo_hogar, cant_jubilados)
-    mostrar_porcentajes(jubilados_por_aglomerado)
+    return jubilados_por_aglomerado
 
 
 def procesar13(anio):
@@ -512,11 +461,9 @@ def procesar13(anio):
                     if educ in [6, 7, 8] and codusu in hogares_insuficientes:
                         total += pondera
 
-            print(
-                f"Cantidad de personas con nivel universitario o superior que viven en viviendas con condición de habitabilidad insuficiente en {anio}, trimestre {ultimo_trimestre}: {total}"
-            )
+            return ultimo_trimestre, total
     else:
-        print("Año inexistente.")
+        print("No hay hogares insuficientes en el año ingresado.")
 
 
 if __name__ == "__main__":

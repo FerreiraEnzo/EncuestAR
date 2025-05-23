@@ -1,6 +1,2 @@
-notebook=7.4.2
-<<<<<<< HEAD
-streamlit=1.45.0
-=======
-streamlit=1.45.0
->>>>>>> fd47806aa3753e1546b5d3e55f2d7369f3fd345c
+notebook==7.4.2
+streamlit==1.45.0
