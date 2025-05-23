@@ -336,9 +336,7 @@ def procesar9(seleccion):
 
                 aglomerado_x_trim[aglomerado][año][trim][nivel] += pondera
     if seleccion in aglomerado_x_trim.keys():
-        imprimir(aglomerado_x_trim[seleccion])
-    else:
-        print("Aglomerado no encontrado.")
+        return aglomerado_x_trim[seleccion]
 
 
 def procesar10(a, b):
@@ -365,7 +363,10 @@ def procesar10(a, b):
         cumple = 1
         if not solo_aglomerados:
             print("No hay datos para los aglomerados seleccionados.")
-        elif a in solo_aglomerados[AGLOMERADO_INDIVIDUO] and b not in solo_aglomerados[AGLOMERADO_INDIVIDUO]:
+        elif (
+            a in solo_aglomerados[AGLOMERADO_INDIVIDUO]
+            and b not in solo_aglomerados[AGLOMERADO_INDIVIDUO]
+        ):
             print(f"El aglomerado {b} no existe.")
         elif b in solo_aglomerados[AGLOMERADO_INDIVIDUO]:
             print(f"El aglomerado {a} no existe.")
@@ -383,7 +384,9 @@ def procesar10(a, b):
                 diccionario[año][trim][aglo][total] += int(fila[PONDERA_INDIVIDUO])
                 if int(fila[CH06]) >= 18 and int(fila[NIVEL_ED]) == 3:
                     diccionario[año][trim][aglo][cumple] += int(fila[PONDERA_INDIVIDUO])
-            print(f"{'Año':^10}{'Trimestre':^15}{'Aglomerado A':>23}{'Aglomerado B':>20}")
+            print(
+                f"{'Año':^10}{'Trimestre':^15}{'Aglomerado A':>23}{'Aglomerado B':>20}"
+            )
             print("-" * 71)
             for año, trimestres in diccionario.items():
                 for trimestre, aglomerados in trimestres.items():
@@ -403,6 +406,11 @@ def procesar10(a, b):
 
 
 def procesar11(seleccion):
+    """Atraves de un año calcula el aglomerado con mayor y menor porcentaje de viviendas con material precario.
+
+    Args:
+        seleccion (str): Año seleccionado.
+    """
     with open(HOGAR_FILE) as file:
         reader = csv.reader(file, delimiter=";")
         next(reader)
@@ -420,7 +428,7 @@ def procesar11(seleccion):
             if row[ANO4] == seleccion
         ]
     if datos_x_año == []:
-        print("No hay datos para ese año.")
+        return None
     else:
         datos_x_año = sorted(datos_x_año, key=lambda x: x[1], reverse=True)
         ultimo = datos_x_año[0][1]
@@ -442,12 +450,7 @@ def procesar11(seleccion):
         max_aglomerado = max(
             aglomerados.items(), key=lambda x: (x[1][0] / x[1][1]) * 100
         )[0]
-        print(
-            f"El aglomerado con mayor porcentaje de viviendas con material precario es: {max_aglomerado}."
-        )
-        print(
-            f"El algomerado con menor porcentaje de viviendas con material precario es: {min_aglomerado}."
-        )
+        return max_aglomerado, min_aglomerado
 
 
 def procesar12():

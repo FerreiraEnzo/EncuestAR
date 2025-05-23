@@ -3,6 +3,14 @@ import csv
 
 
 def evaluar(path):
+    """Evalua la existencia, acceso y la falta de contenido de un archivo.
+
+    Args:
+        path (str): Path del archivo a evaluar.
+
+    Returns:
+        boolean: Retorna si cumple con las condiciones previas o no.
+    """
     ok = True
     # verifica si existe
     if os.path.exists(path):

@@ -1,7 +1,22 @@
 import csv
-from constants import CODUSU, NRO_HOGAR, AGLOMERADO_INDIVIDUO, AGLOMERADO_HOGAR, NUM_AÑO, TRIMESTRE, NIVEL_ED, PONDERA_INDIVIDUO, PONDERA_HOGAR, HOGAR_FILE, INDIVIDUAL_FILE, CAT_INAC, COND_HABITABILIDAD
+from constants import (
+    CODUSU,
+    NRO_HOGAR,
+    AGLOMERADO_INDIVIDUO,
+    AGLOMERADO_HOGAR,
+    NUM_AÑO,
+    TRIMESTRE,
+    NIVEL_ED,
+    PONDERA_INDIVIDUO,
+    PONDERA_HOGAR,
+    HOGAR_FILE,
+    INDIVIDUAL_FILE,
+    CAT_INAC,
+    COND_HABITABILIDAD,
+)
 
-#procesar 4
+# procesar 4
+
 
 def obtener_periodo_reciente(path):
     """
@@ -9,35 +24,27 @@ def obtener_periodo_reciente(path):
 
     Args:
         path: ruta al archivo csv que voy a procesar, puede tomar dos valores: INDIVIDUAL_FILE y HOGAR_FILE.
-    
+
     Returns:
         Una tupla (año, trimestre) que referencia al período más reciente encontrado.
     """
     max_año = -1
     max_trim = -1
-    try:
-        with open(path, 'r', newline='', encoding='utf-8') as archivo:
-            try:
-                encabezado = archivo.readline().strip().split(';')
-                idx_año = encabezado.index('ANO4')
-                idx_trim = encabezado.index('TRIMESTRE')
-                
-                for linea in archivo:
-                    columnas = linea.strip().split(';')
-                    año = int(columnas[idx_año])
-                    trim = int(columnas[idx_trim])
+    with open(path, "r", newline="", encoding="utf-8") as archivo:
+        encabezado = archivo.readline().strip().split(";")
+        idx_año = encabezado.index("ANO4")
+        idx_trim = encabezado.index("TRIMESTRE")
 
-                    if (año > max_año) or (año == max_año and trim > max_trim):
-                        max_año = año
-                        max_trim = trim      
-            except StopIteration:
-                print("El archivo está vacío.")  
-    except PermissionError:
-        print("No se pudo acceder al archivo.")
-    except FileNotFoundError:
-        print("No se encontró el archivo. Verifica la ruta.")
+        for linea in archivo:
+            columnas = linea.strip().split(";")
+            año = int(columnas[idx_año])
+            trim = int(columnas[idx_trim])
 
+            if (año > max_año) or (año == max_año and trim > max_trim):
+                max_año = año
+                max_trim = trim
     return (max_año, max_trim)
+
 
 def contar_personas_nivel6(path, periodo_indiv):
     """
@@ -52,9 +59,9 @@ def contar_personas_nivel6(path, periodo_indiv):
     """
     hogares_nivel6 = {}
     hogares_validos = {}
-    with open(path, 'r', newline='', encoding='utf-8') as archivo:
-        reader = csv.reader(archivo, delimiter=';')
-        next(reader) 
+    with open(path, "r", newline="", encoding="utf-8") as archivo:
+        reader = csv.reader(archivo, delimiter=";")
+        next(reader)
 
         for fila in reader:
             año = int(fila[NUM_AÑO])
@@ -64,18 +71,19 @@ def contar_personas_nivel6(path, periodo_indiv):
             if (año, trim) != periodo_indiv:
                 continue
 
-            if (int(fila[NIVEL_ED]) == 6):
+            if int(fila[NIVEL_ED]) == 6:
                 codusu = fila[CODUSU]
                 num_hogar = int(fila[NRO_HOGAR])
                 aglomerado = int(fila[AGLOMERADO_INDIVIDUO])
-            
+
             clave = (codusu, num_hogar)
             hogares_nivel6[clave] = hogares_nivel6.get(clave, 0) + 1
 
             # Si tiene 2 o más, guardo datos del hogar en otra estructura
-            if (hogares_nivel6[clave] == 2):
+            if hogares_nivel6[clave] == 2:
                 hogares_validos[clave] = aglomerado
     return hogares_validos
+
 
 def contar_hogares_por_aglomerado(path, periodo_hogar, hogares_validos):
     """
@@ -94,10 +102,10 @@ def contar_hogares_por_aglomerado(path, periodo_hogar, hogares_validos):
     total_hogares = {}
     hogares_validos_por_aglo = {}
 
-    with open(path, 'r', newline='', encoding='utf-8') as archivo:
-        reader = csv.reader(archivo, delimiter=';')
+    with open(path, "r", newline="", encoding="utf-8") as archivo:
+        reader = csv.reader(archivo, delimiter=";")
         next(reader)
-       
+
         for fila in reader:
             año = int(fila[NUM_AÑO])
             trim = int(fila[TRIMESTRE])
@@ -109,15 +117,18 @@ def contar_hogares_por_aglomerado(path, periodo_hogar, hogares_validos):
             aglomerado = int(fila[AGLOMERADO_HOGAR])
             pondera = int(fila[PONDERA_HOGAR])
             clave = (codusu, nro_hogar)
-            
+
             # Sumo al total general de hogares el valor de pondera
             total_hogares[aglomerado] = total_hogares.get(aglomerado, 0) + pondera
 
             # Si ese (codusu, nro_hogar) está en hogares_validos, lo agrego al nuevo diccionario y le sumo pondera
             if clave in hogares_validos:
-                hogares_validos_por_aglo[aglomerado] = hogares_validos_por_aglo.get(aglomerado, 0) + pondera
-    
+                hogares_validos_por_aglo[aglomerado] = (
+                    hogares_validos_por_aglo.get(aglomerado, 0) + pondera
+                )
+
     return total_hogares, hogares_validos_por_aglo
+
 
 def calcular_ranking(hogares_validos_por_aglo, total_hogares):
     """
@@ -138,19 +149,23 @@ def calcular_ranking(hogares_validos_por_aglo, total_hogares):
     # Tomo el diccionario de porcentajes como una lista de tuplas, y lo ordeno de mayor a menor. Me quedo con los primeros 5
     ranking = sorted(porcentajes.items(), key=lambda x: x[1], reverse=True)[:5]
 
-    print("\nRanking 5 aglomerados con mayor porcentaje de hogares con al menos dos ocupantes con estudios superiores completos:")
+    print(
+        "\nRanking 5 aglomerados con mayor porcentaje de hogares con al menos dos ocupantes con estudios superiores completos:"
+    )
     for pos, elem in enumerate(ranking, start=1):
         aglomerado = elem[0]
         porcentaje = elem[1]
         print(f"{pos}. Aglomerado {aglomerado}: {porcentaje:.2f}%")
 
-#procesar 12
+
+# procesar 12
+
 
 def obtener_jubilados(ult_trimestre):
     """
     Recorre el archivo individuos y crea un diccionario de jubilados para un trimestre específico.
 
-    Un jubilado se identifica por tener CAT_INAC == 1.  
+    Un jubilado se identifica por tener CAT_INAC == 1.
     La clave del diccionario es (codusu, nro_hogar) y el valor es su ponderador.
 
     Args:
@@ -160,32 +175,25 @@ def obtener_jubilados(ult_trimestre):
         jubilados: Diccionario que almacena los jubilados del período indicado.
     """
     jubilados = {}
-    try:
-        with open(INDIVIDUAL_FILE, 'r', newline='', encoding='utf-8') as archivo:
-            try:
-                reader = csv.reader(archivo, delimiter=';')
-                next(reader) 
+    with open(INDIVIDUAL_FILE, "r", newline="", encoding="utf-8") as archivo:
+        reader = csv.reader(archivo, delimiter=";")
+        next(reader)
 
-                for fila in reader:
-                        año = int(fila[NUM_AÑO])
-                        trim = int(fila[TRIMESTRE])
-                        
-                        if (año, trim) != ult_trimestre:
-                            continue
-                        if int(fila[CAT_INAC]) == 1:  # jubilado
-                            codusu = fila[CODUSU]
-                            num_hogar = int(fila[NRO_HOGAR])
-                            pondera = int(fila[PONDERA_INDIVIDUO])
-                            # Si es jubilado, agrego el hogar y su pondera al diccionario
-                            clave = (codusu, num_hogar)
-                            jubilados[clave] = pondera
-            except StopIteration:
-                print("El archivo está vacío.")
-    except FileNotFoundError:
-        print("No se encontró el archivo. Verifica la ruta.")
-    except PermissionError:
-        print("No tienes permisos para leer este archivo. Verifica los permisos y volvé a intentar.")
+        for fila in reader:
+            año = int(fila[NUM_AÑO])
+            trim = int(fila[TRIMESTRE])
+
+            if (año, trim) != ult_trimestre:
+                continue
+            if int(fila[CAT_INAC]) == 1:  # jubilado
+                codusu = fila[CODUSU]
+                num_hogar = int(fila[NRO_HOGAR])
+                pondera = int(fila[PONDERA_INDIVIDUO])
+                # Si es jubilado, agrego el hogar y su pondera al diccionario
+                clave = (codusu, num_hogar)
+                jubilados[clave] = pondera
     return jubilados
+
 
 def cant_jubilados_aglomerado(ult_trimestre, jubilados):
     """
@@ -198,41 +206,42 @@ def cant_jubilados_aglomerado(ult_trimestre, jubilados):
 
     Returns:
         estadisticas_aglomerado: Diccionario con cantidades ponderadas de jubilados (el total y las
-	    que cumplen con condición de habitabilidad = 'Insuficiente')
+            que cumplen con condición de habitabilidad = 'Insuficiente')
     """
     estadisticas_aglomerado = {}
-    try:
-        with open(HOGAR_FILE, 'r', newline='', encoding='utf-8') as archivo:
-            reader = csv.reader(archivo, delimiter=';')
-            next(reader)  
+    with open(HOGAR_FILE, "r", newline="", encoding="utf-8") as archivo:
+        reader = csv.reader(archivo, delimiter=";")
+        next(reader)
 
-            for fila in reader:
-                    año = int(fila[NUM_AÑO])
-                    trim = int(fila[TRIMESTRE])
-                    if (año, trim) != ult_trimestre:
-                        continue
+        for fila in reader:
+            año = int(fila[NUM_AÑO])
+            trim = int(fila[TRIMESTRE])
+            if (año, trim) != ult_trimestre:
+                continue
 
-                    codusu = fila[CODUSU]
-                    num_hogar = int(fila[NRO_HOGAR])
-                    aglomerado = int(fila[AGLOMERADO_HOGAR])
-                    cond_habitabilidad = fila[COND_HABITABILIDAD]
+            codusu = fila[CODUSU]
+            num_hogar = int(fila[NRO_HOGAR])
+            aglomerado = int(fila[AGLOMERADO_HOGAR])
+            cond_habitabilidad = fila[COND_HABITABILIDAD]
 
-                    clave = (codusu, num_hogar)
-                    if clave in jubilados:
-                        pondera_indiv = jubilados[clave]
+            clave = (codusu, num_hogar)
+            if clave in jubilados:
+                pondera_indiv = jubilados[clave]
 
-                        if aglomerado not in estadisticas_aglomerado:
-                            estadisticas_aglomerado[aglomerado] = {'total_pondera': 0, 'insuf_pondera': 0}
+                if aglomerado not in estadisticas_aglomerado:
+                    estadisticas_aglomerado[aglomerado] = {
+                        "total_pondera": 0,
+                        "insuf_pondera": 0,
+                    }
 
-                        estadisticas_aglomerado[aglomerado]['total_pondera'] += pondera_indiv
+                estadisticas_aglomerado[aglomerado]["total_pondera"] += pondera_indiv
 
-                        if cond_habitabilidad == 'Insuficiente':
-                            estadisticas_aglomerado[aglomerado]['insuf_pondera'] += pondera_indiv
-    except FileNotFoundError:
-        print("No se encontró el archivo de hogares.")
-    except PermissionError:
-        print("No tienes permisos para leer este archivo.")
+                if cond_habitabilidad == "Insuficiente":
+                    estadisticas_aglomerado[aglomerado][
+                        "insuf_pondera"
+                    ] += pondera_indiv
     return estadisticas_aglomerado
+
 
 def mostrar_porcentajes(jubilados_por_aglomerado):
     """
@@ -242,12 +251,16 @@ def mostrar_porcentajes(jubilados_por_aglomerado):
         jubilados_por_aglomerado: Diccionario con cantidades ponderadas de jubilados.
     """
     for aglomerado, datos in jubilados_por_aglomerado.items():
-        total = datos['total_pondera']
-        insuf = datos['insuf_pondera']
+        total = datos["total_pondera"]
+        insuf = datos["insuf_pondera"]
         porcentaje = ((insuf / total) * 100) if total > 0 else 0
-        print(f"Aglomerado {aglomerado}: {porcentaje:.2f}% de jubilados con vivienda insuficiente")
+        print(
+            f"Aglomerado {aglomerado}: {porcentaje:.2f}% de jubilados con vivienda insuficiente"
+        )
 
-#procesar 9
+
+# procesar 9
+
 
 def inicializar(aglomerado_x_trim, aglomerado, año, trim, nivel):
     """Inicializa el diccionario con respecto al aglomerado, año, trimestre y nivel.
@@ -270,6 +283,7 @@ def inicializar(aglomerado_x_trim, aglomerado, año, trim, nivel):
 
     if nivel not in aglomerado_x_trim[aglomerado][año][trim]:
         aglomerado_x_trim[aglomerado][año][trim][nivel] = 0
+
 
 def centrar(algo):
     """Centra hacia la izquierda un dato pasado por parametro

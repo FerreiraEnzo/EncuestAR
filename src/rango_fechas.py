@@ -5,6 +5,14 @@ trimestres = []
 
 
 def desdeHasta(path):
+    """Calcula el rango de fechas de un archivo.
+
+    Args:
+        path (str): Path del archivo.
+
+    Returns:
+        str: Retorna cuales son las fechas mas antiguas y mas recientes de los archivos.
+    """
     principios_de_trimestre = {"1": "1", "2": "4", "3": "7", "4": "10"}
     with open(path) as file:
         reader = csv.reader(file, delimiter=";")
