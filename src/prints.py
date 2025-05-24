@@ -44,6 +44,11 @@ def imprimirprocesar7(dic_aglomerados):
                 f"aglomerado: {agl} tiene {terciario:.2f}% que  hayan cursado al menos en nivel universitario o superior."
             )
 
+def imprimirprocesar8(regiones_ordenadas):
+    print("Región | % Personas en hogares inquilinos")
+    for region, porcentaje in regiones_ordenadas:
+        print(f"{region}     | {porcentaje:.2f}%")
+
 def centrar(algo):
     """Centra hacia la izquierda un dato pasado por parametro
 
