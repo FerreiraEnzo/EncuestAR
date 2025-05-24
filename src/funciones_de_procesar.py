@@ -71,10 +71,12 @@ def contar_personas_nivel6(path, periodo_indiv):
             if (año, trim) != periodo_indiv:
                 continue
 
-            if int(fila[NIVEL_ED]) == 6:
-                codusu = fila[CODUSU]
-                num_hogar = int(fila[NRO_HOGAR])
-                aglomerado = int(fila[AGLOMERADO_INDIVIDUO])
+            if int(fila[NIVEL_ED]) != 6:
+                continue
+                
+            codusu = fila[CODUSU]
+            num_hogar = int(fila[NRO_HOGAR])
+            aglomerado = int(fila[AGLOMERADO_INDIVIDUO])
 
             clave = (codusu, num_hogar)
             hogares_nivel6[clave] = hogares_nivel6.get(clave, 0) + 1
