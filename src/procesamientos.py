@@ -88,26 +88,33 @@ def procesar2(año_ingresado, trim_ingresado):
     """
     import csv
 
-    total = 0
-    superior = 0
-    with open(INDIVIDUAL_FILE, "r", newline="", encoding="utf-8") as archivo:
-        reader = csv.reader(archivo, delimiter=";")
-        next(reader)
-        for fila in reader:
-            año = fila[NUM_AÑO]
-            trim = fila[TRIMESTRE]
-            pais_nac = int(fila[CH15])
-            nivel = int(fila[CH12])
-            pondera = int(fila[PONDERA_INDIVIDUO])
+    if año_ingresado.isdigit() and trim_ingresado.isdigit():
+        año_ingresado = int(año_ingresado)
+        trim_ingresado = int(trim_ingresado)
 
-            if año == año_ingresado and trim == trim_ingresado:
-                if pais_nac == 4 or pais_nac == 5:
-                    total += pondera
-                    if nivel == 3 or nivel == 7 or nivel == 8:
-                        superior += pondera
+        total = 0
+        superior = 0
+        with open(INDIVIDUAL_FILE, "r", newline="", encoding="utf-8") as archivo:
+            reader = csv.reader(archivo, delimiter=";")
+            next(reader)
+            for fila in reader:
+                año = int(fila[NUM_AÑO])
+                trim = int(fila[TRIMESTRE])
+                pais_nac = int(fila[CH15])
+                nivel = int(fila[CH12])
+                pondera = int(fila[PONDERA_INDIVIDUO])
 
-        if total > 0:
-            return (superior / total) * 100
+                if año == año_ingresado and trim == trim_ingresado:
+                    if pais_nac == 4 or pais_nac == 5:
+                        total += pondera
+                        if nivel == 7 or nivel == 8:
+                            superior += pondera
+
+            if total > 0:
+                return (superior / total) * 100
+
+    else:
+        return None
 
 
 def procesar3():
@@ -422,48 +429,50 @@ def procesar13(anio):
     Args:
         Anio(int): año ingresado por el usuario
     """
-    hogares_insuficientes = {}
-    total = 0
-    trimestres_disponibles = []
 
-    # Leo archivo de hogares
-    with open(HOGAR_FILE, "r", newline="", encoding="utf-8") as archivo_hogares:
-        reader = csv.reader(archivo_hogares, delimiter=";")
-        next(reader)
-        for fila in reader:
-            año = fila[ANO4]
-            trim = int(fila[TRIMESTRE])
-            condicion = fila[COND_HABITABILIDAD]
+    if anio.isdigit():
+        anio = int(anio)
 
-            if año == anio and condicion == "Insuficiente":
-                hogares_insuficientes[fila[CODUSU]] = True
-                if trim not in trimestres_disponibles:
-                    trimestres_disponibles.append(trim)
-    if trimestres_disponibles != []:
-        # Saco el último trimestre disponible
-        ultimo_trimestre = max(trimestres_disponibles)
+        hogares_insuficientes = {}
+        total = 0
+        trimestres_disponibles = []
 
-        # Leo archivo de personas
-        with open(
-            INDIVIDUAL_FILE, "r", newline="", encoding="utf-8"
-        ) as archivo_personas:
-            reader = csv.reader(archivo_personas, delimiter=";")
-
+        # Leo archivo de hogares
+        with open(HOGAR_FILE, "r", newline="", encoding="utf-8") as archivo_hogares:
+            reader = csv.reader(archivo_hogares, delimiter=";")
             next(reader)
             for fila in reader:
-                año = fila[NUM_AÑO]
+                año = int(fila[ANO4])
                 trim = int(fila[TRIMESTRE])
-                educ = int(fila[CH12])
-                codusu = fila[CODUSU]
-                pondera = int(fila[PONDERA_INDIVIDUO])
+                condicion = fila[COND_HABITABILIDAD]
 
-                if año == anio and trim == ultimo_trimestre:
-                    if educ in [6, 7, 8] and codusu in hogares_insuficientes:
-                        total += pondera
+                if año == anio and condicion == "Insuficiente":
+                    hogares_insuficientes[fila[CODUSU]] = True
+                    if trim not in trimestres_disponibles:
+                        trimestres_disponibles.append(trim)
+
+        if trimestres_disponibles != []:
+            # Saco el último trimestre disponible
+            ultimo_trimestre = max(trimestres_disponibles)
+
+            # Leo archivo de personas
+            with open(INDIVIDUAL_FILE, "r", newline="", encoding="utf-8") as archivo_personas:
+                reader = csv.reader(archivo_personas, delimiter=";")
+                next(reader)
+                for fila in reader:
+                    año = fila[NUM_AÑO]
+                    trim = int(fila[TRIMESTRE])
+                    educ = int(fila[CH12])
+                    codusu = fila[CODUSU]
+                    pondera = int(fila[PONDERA_INDIVIDUO])
+
+                    if año == anio and trim == ultimo_trimestre:
+                        if educ in [6, 7, 8] and codusu in hogares_insuficientes:
+                            total += pondera
 
             return ultimo_trimestre, total
     else:
-        print("No hay hogares insuficientes en el año ingresado.")
+        return None
 
 
 if __name__ == "__main__":
