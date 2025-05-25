@@ -342,7 +342,10 @@ def procesar10(a, b):
             and b not in solo_aglomerados[AGLOMERADO_INDIVIDUO]
         ):
             print(f"El aglomerado {b} no existe.")
-        elif b in solo_aglomerados[AGLOMERADO_INDIVIDUO] and a not in solo_aglomerados[AGLOMERADO_INDIVIDUO]:
+        elif (
+            b in solo_aglomerados[AGLOMERADO_INDIVIDUO]
+            and a not in solo_aglomerados[AGLOMERADO_INDIVIDUO]
+        ):
             print(f"El aglomerado {a} no existe.")
         else:
             for fila in solo_aglomerados:
@@ -456,7 +459,9 @@ def procesar13(anio):
             ultimo_trimestre = max(trimestres_disponibles)
 
             # Leo archivo de personas
-            with open(INDIVIDUAL_FILE, "r", newline="", encoding="utf-8") as archivo_personas:
+            with open(
+                INDIVIDUAL_FILE, "r", newline="", encoding="utf-8"
+            ) as archivo_personas:
                 reader = csv.reader(archivo_personas, delimiter=";")
                 next(reader)
                 for fila in reader:

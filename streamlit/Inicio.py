@@ -15,6 +15,17 @@ st.page_link(
     PAGES_DIRECTORY / "02_Carga_de_datos.py", label="Carga de Datos.", icon="📲"
 )
 st.page_link(
-    PAGES_DIRECTORY / "03_Busqueda_por_tema.py", label="Busqueda por tema.", icon="📚"
+    PAGES_DIRECTORY / "03_Caracteristicas_demograficas.py",
+    label="Características demográficas",
+    icon="📊",
 )
-st.page_link(PAGES_DIRECTORY / "04_Visualizacion.py", label="Visualizacion.", icon="🕶")
+st.page_link(
+    PAGES_DIRECTORY / "04_Caracteristicas_de_la_vivienda.py",
+    label="Características de la vivienda.",
+    icon="🕶",
+)
+st.page_link(
+    PAGES_DIRECTORY / "05_Actividad_y_empleo.py", label="Actividad y empleo.", icon="📝"
+)
+st.page_link(PAGES_DIRECTORY / "06_Educacion.py", label="Educación.", icon="📚")
+st.page_link(PAGES_DIRECTORY / "07_Ingresos.py", label="Ingresos.", icon="💸")

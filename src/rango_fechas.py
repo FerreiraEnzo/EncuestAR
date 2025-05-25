@@ -1,27 +1,53 @@
 import csv
-from .constants import ANO4, TRIMESTRE, INDIVIDUAL_FILE
+from .constants import FILE_DIRECTORY
+from .merge import diferenciarArch
 
-trimestres = []
+
+def consistencia_de_datos():
+    # se queda con el T... de los nombres de los archivos
+    individual = set(
+        map(
+            lambda x: x.replace(".txt", "").split("_")[-1],
+            diferenciarArch(FILE_DIRECTORY, "usu_individual"),
+        )
+    )
+    hogares = set(
+        map(
+            lambda x: x.replace(".txt", "").split("_")[-1],
+            diferenciarArch(FILE_DIRECTORY, "usu_hogar"),
+        )
+    )
+    # si los 2 conjuntos son iguales entonces se confirma la consistencia de datos
+    if hogares == individual:
+        # El true en el ppal indica si se cumple o no la consistencia
+        return (True, individual)
+    # sino me fijo cuales estan en individuos que no estan en hogares y viceversa
+    else:
+        ind = hogares - individual
+        hog = individual - hogares
+        return (False, hog, ind)
 
 
-def desdeHasta(path):
-    """Calcula el rango de fechas de un archivo.
-
-    Args:
-        path (str): Path del archivo.
-
-    Returns:
-        str: Retorna cuales son las fechas mas antiguas y mas recientes de los archivos.
-    """
+def desde_hasta(trimestres):
     principios_de_trimestre = {"1": "1", "2": "4", "3": "7", "4": "10"}
-    with open(path) as file:
-        reader = csv.reader(file, delimiter=";")
-        header = next(reader)
-        for row in reader:
-            fecha = row[TRIMESTRE] + "/" + row[ANO4]
-            trimestres.append(fecha)
     desde = min(trimestres)
     hasta = max(trimestres)
-    desde = principios_de_trimestre[desde[0]] + desde[1:]
-    hasta = str((int(hasta[0]) * 3)) + hasta[1:]
+    desde = principios_de_trimestre[desde[1]] + "/20" + desde[2:]
+    hasta = str((int(hasta[1]) * 3)) + "/20" + hasta[2:]
     return desde, hasta
+
+
+if __name__ == "__main__":
+    comprobar = consistencia_de_datos()
+    if comprobar[0]:
+        print("Consistencia de datos exitosa.")
+        print(desde_hasta(comprobar[1]))
+    else:
+        for hogares in comprobar[1]:
+            print(
+                f"Faltan datos del año 20{hogares[2:]}, trimestre {hogares[1]}. \n -Archivo: usu_hogar_{hogares}"
+            )
+        for individuos in comprobar[2]:
+            print(
+                f"Faltan datos del año 20{individuos[2:]}, trimestre {individuos[1]}. \n -Archivo: usu_individual_{individuos}"
+            )

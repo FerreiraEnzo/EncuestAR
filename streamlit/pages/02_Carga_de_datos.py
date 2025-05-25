@@ -1,22 +1,23 @@
 import streamlit as st
-from src.rango_fechas import desdeHasta
-from src.constants import INDIVIDUAL_FILE, FILE_DIRECTORY
-from src.merge import UnirArchivos, diferenciarArch
-from src.verificador import evaluar
+from src.rango_fechas import desde_hasta, consistencia_de_datos
 
-# hace el merge de los archivos y calcula el rango de INDIVIDUALES, se supone que no hay inconsistencias por parte de los datos de individuos y hogares.
-st.session_state.individual = diferenciarArch(FILE_DIRECTORY, "usu_individual")
-UnirArchivos(st.session_state.individual, INDIVIDUAL_FILE)
-if evaluar(INDIVIDUAL_FILE):
-    st.session_state.desde, st.session_state.hasta = desdeHasta(INDIVIDUAL_FILE)
+st.title("Carga de Datos.")
+st.divider()
+comprobar = consistencia_de_datos()
+if comprobar[0]:
+    st.write("Consistencia de datos exitosa.")
+    desde, hasta = desde_hasta(comprobar[1])
+    st.write(f"El sistema contiene información desde {desde} hasta el {hasta}.")
 
-    st.title("Carga de Datos.")
-    st.divider()
-    st.write(
-        f"El sistema contiene información desde {st.session_state.desde} hasta el {st.session_state.hasta}."
-    )
 else:
-    st.write("Algo salio mal :(")
+    for hogares in comprobar[1]:
+        st.write(
+            f"Faltan datos del año 20{hogares[2:]}, trimestre {hogares[1]}. \n -Archivo: usu_hogar_{hogares}"
+        )
+    for individuos in comprobar[2]:
+        st.write(
+            f"Faltan datos del año 20{individuos[2:]}, trimestre {individuos[1]}. \n -Archivo: usu_individual_{individuos}"
+        )
 
 if st.button("Recargar dato."):
     st.rerun()  # Fuerza la recarga para mostrar los datos actualizados
