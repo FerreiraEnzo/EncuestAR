@@ -4,6 +4,16 @@ from .merge import diferenciarArch
 
 
 def consistencia_de_datos():
+    """Comprueba que haya un par de datos de individuos y hogar por cada trimestre descargado
+
+    Returns:
+        tuple: POSICIONES----> 0: devuelve T o F si los archivos son consistentes.
+                                |->EN CASO DE SER T:
+                                |    1: Devuelve los trimestres y años de los archivos.
+                                |->EN CASO DE SER F:
+                                    1: Devuelve las inconsistencias de los archivos de Hogares.
+                                    2: Devuelve las inconsistencias de los archivos de Individuos.
+    """
     # se queda con el T... de los nombres de los archivos
     individual = set(
         map(
@@ -29,6 +39,14 @@ def consistencia_de_datos():
 
 
 def desde_hasta(trimestres):
+    """Estaclece un rango entre fechas.
+
+    Args:
+        trimestres (set): trimestres disponibles(con sus años.)
+
+    Returns:
+        tuple: retorna la fechas del limite inferior y superior.
+    """
     principios_de_trimestre = {"1": "1", "2": "4", "3": "7", "4": "10"}
     desde = min(trimestres)
     hasta = max(trimestres)
