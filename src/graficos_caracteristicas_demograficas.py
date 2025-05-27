@@ -14,7 +14,9 @@ def grafico_edad_promedio_x_aglomerado(path):
         path (str): Ruta al archivo CSV de individuos.
         
     Return:
-        matplotlib.pyplot: Objeto listo para ser mostrado con Streamlit.
+        - figura: Figura del gráfico para mostrar en Streamlit.
+        - año (int): Último año disponible del path.
+        - trimestre (int): Último trimestre disponible del path.
     """
     año, trimestre = ultimo_periodo(path)
     df = edad_promedio_x_aglomerado(path, año, trimestre)
