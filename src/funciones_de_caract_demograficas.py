@@ -1,0 +1,53 @@
+import pandas as pd
+
+def ultimo_periodo(path):
+    """
+    Lee el archivo de individuos y devuelve el último año y trimestre disponibles.
+    
+    Args:
+        path (str): ruta al archivo CSV de individuos.
+        
+    Return:
+        (int, int): una tupla con el último año y el último trimestre.
+    """
+    df = pd.read_csv(path, sep=";")
+    ultimo_año = df["ANO4"].max()
+
+    # Dentro del último año, busco el último trimestre
+    ultimo_trim = df[df["ANO4"] == ultimo_año]["TRIMESTRE"].max()
+
+    return ultimo_año, ultimo_trim
+
+def edad_promedio_x_aglomerado(path, ultimo_año, ultimo_trim):
+    """
+    Calcula la edad promedio de las personas por aglomerado para el último año y trimestre disponibles.
+    
+    Args:
+        path (str): ruta al archivo CSV de individuos.
+        
+    Return:
+        DataFrame: con dos columnas: aglomerado y edad promedio.
+    """
+    df = pd.read_csv(path, sep=";")
+
+    # Filtro
+    df_filtro = df[(df["ANO4"] == ultimo_año) & (df["TRIMESTRE"] == ultimo_trim)]
+
+    # Agrego columna donde calculo edad * pondera
+    df_filtro['edad_x_pondera'] = df_filtro['CH06'] * df_filtro['PONDERA']
+    grupos_x_aglomerado = df_filtro.groupby('AGLOMERADO')
+
+    # Sumo edad ponderada y pondera general para cada aglomeraddo
+    suma_edad_ponderada = grupos_x_aglomerado['edad_x_pondera'].sum()
+    suma_pondera = grupos_x_aglomerado['PONDERA'].sum()
+
+    # Calculo promedio
+    edad_promedio = suma_edad_ponderada / suma_pondera
+
+    # Paso a DataFrame y renombro columnas
+    resumen = edad_promedio.reset_index()
+    resumen.columns = ['Aglomerado', 'Edad Promedio']
+    resumen['Edad Promedio'] = resumen['Edad Promedio'].round(2)
+
+    return resumen
+
