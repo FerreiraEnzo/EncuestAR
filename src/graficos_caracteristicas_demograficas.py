@@ -61,4 +61,47 @@ def grafico_mediana_y_media_edad(path):
     
     return plt
 
+def grafico_distribucion_poblacion(path, año, trimestre):
+    """
+    Genera un gráfico de barras dobles que muestra la distribución
+        de la población por grupos de edad y sexo.
+    
+    Args:
+        path (str): Ruta al archivo CSV de individuos.
+        año (int): Año para filtrar los datos.
+        trimestre (int): Trimestre para filtrar los datos.
+    
+    Return:
+        fig: Grafico para mostrar en Streamlit
+    """
+    df = pd.read_csv(path, sep=";")
+
+    #Filtrar por año y trimestre
+    filtro = (df["ANO4"] == año) & (df["TRIMESTRE"] == trimestre)
+    df_filtrado = df[filtro]
+
+    #Crear grupos de edad
+    bins = list(range(0, 101, 10)) + [150]  # 0-9, 10-19, ..., 100+
+    labels = [f"{i}-{i+9}" for i in range(0, 100, 10)] + ["100+"]
+    df_filtrado["grupo_edad"] = pd.cut(df_filtrado["CH06"], bins=bins, labels=labels, right=False)
+
+    #Agrupar por grupo de edad y sexo
+    df_agrupado = df_filtrado.groupby(["grupo_edad", "CH04_str"])["PONDERA"].sum().unstack(fill_value=0)
+
+    # Ordenar grupos
+    df_agrupado = df_agrupado.loc[labels]
+
+    # Crear figura
+    fig, ax = plt.subplots(figsize=(10, 6))
+    df_agrupado.plot(kind="bar", ax=ax)
+
+    # Personalizar gráfico
+    ax.set_title(f"Distribución por Edad y Sexo - {año} T{trimestre}")
+    ax.set_xlabel("Grupo de Edad")
+    ax.set_ylabel("Cantidad de Personas (en millones).")
+    ax.legend(title="Sexo")
+    plt.tight_layout()
+
+    return fig
+
 grafico_mediana_y_media_edad(INDIVIDUAL_FILE)

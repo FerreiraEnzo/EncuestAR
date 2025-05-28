@@ -51,3 +51,19 @@ def edad_promedio_x_aglomerado(path, ultimo_año, ultimo_trim):
 
     return resumen
 
+def año_trim_validos(path):
+    """
+    Obtiene los años y trimestres del archivo de individuos.
+    
+    Args:
+        path (str): ruta al archivo CSV de individuos.
+        
+    Return:
+        tupla: con dos listas, una de años válidos y otra de trimestres válidos.
+    """
+    df = pd.read_csv(path, sep=";")
+
+    años_validos = df["ANO4"].unique().tolist()
+    trimestres_validos = df["TRIMESTRE"].unique().tolist()
+
+    return años_validos, trimestres_validos
