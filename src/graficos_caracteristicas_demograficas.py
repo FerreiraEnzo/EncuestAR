@@ -104,4 +104,44 @@ def grafico_distribucion_poblacion(path, año, trimestre):
 
     return fig
 
+
+def graficar_dependencia_demografica(resultado):
+    """
+    Genera un gráfico de líneas con la dependencia demográfica y su evolución
+    en el tiempo de un aglomerado elegido.
+
+    Args:
+        resultado (dict): Estructura {año: {trimestre: porcentaje}}.
+
+    Returns:
+        fig: Figura para mostrar en Streamlit.
+    """
+
+    periodos = []
+    valores = []
+
+    for año in sorted(resultado.keys()):
+        for trimestre in sorted(resultado[año].keys()):
+            periodo = f"{año} T{trimestre}"
+            valor = resultado[año][trimestre]
+            periodos.append(periodo)
+            valores.append(valor)
+
+    # Creo figura 
+    fig, ax = plt.subplots(figsize=(10, 5))
+    ax.plot(periodos, valores, marker='o', color='blue')
+
+    # Personalizar gráfico
+    ax.set_title("Índice de Dependencia Demográfica")
+    ax.set_xlabel("Período (año - trimestre)")
+    ax.set_ylabel("Dependencia (%)")
+    # ax.grid(True)
+    plt.xticks(rotation=45)
+    plt.tight_layout()
+
+    return fig
+
+
+
+
 grafico_mediana_y_media_edad(INDIVIDUAL_FILE)

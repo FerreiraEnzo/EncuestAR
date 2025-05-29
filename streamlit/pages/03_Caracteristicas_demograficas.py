@@ -2,10 +2,14 @@ from src.graficos_caracteristicas_demograficas import (
     grafico_mediana_y_media_edad,
     grafico_edad_promedio_x_aglomerado,
     grafico_distribucion_poblacion
+    graficar_dependencia_demografica
 )
 from src.funciones_de_caract_demograficas import (
-    año_trim_validos
+    año_trim_validos,
+    calcular_dependencia_demografica,
+    obtener_aglomerados
 )
+
 import streamlit as st
 from src.constants import INDIVIDUAL_FILE
 
@@ -41,3 +45,28 @@ if años and trimestres:
     st.pyplot(figura)
 else:
     st.warning("No hay datos disponibles para mostrar.")
+
+
+st.divider()
+
+st.subheader("Dependencia Demográfica")
+st.write("Este grafico muestra la dependencia demográfica y su evolución del aglomerado elegido")
+
+# Obtengo diccionario de aglomerados
+aglomerado_cod_nombre = obtener_aglomerados()
+
+# Lista de nombres para mostrar en el selectbox
+lista_nombres = list(aglomerado_cod_nombre.values())
+
+nombre_aglomerado = st.selectbox("Seleccione un aglomerado", lista_nombres)
+
+# Obtengo el código correspondiente al aglomerado elegido por el usuario
+indice_seleccionado = lista_nombres.index(nombre_aglomerado)
+cod_aglomerado = list(aglomerado_cod_nombre.keys())[indice_seleccionado]
+
+# Proceso los datos
+resultado = calcular_dependencia_demografica(INDIVIDUAL_FILE, cod_aglomerado)
+
+# Grafico y muestro el resultado
+fig = graficar_dependencia_demografica(resultado)
+st.pyplot(fig)

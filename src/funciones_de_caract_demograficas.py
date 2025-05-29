@@ -67,3 +67,74 @@ def año_trim_validos(path):
     trimestres_validos = df["TRIMESTRE"].unique().tolist()
 
     return años_validos, trimestres_validos
+
+def obtener_aglomerados():
+    """
+    Return:
+        (dict): Devuelve un diccionario con los códigos y nombres de aglomerados.
+    """
+    return {
+        2: "Gran La Plata",
+        3: "Bahía Blanca-Cerri",
+        4: "Gran Rosario",
+        5: "Gran Santa Fe",
+        6: "Gran Paraná",
+        7: "Posadas",
+        8: "Gran Resistencia",
+        9: "Comodoro Rivadavia-Rada Tilly",
+        10: "Gran Mendoza",
+        12: "Corrientes",
+        13: "Gran Córdoba",
+        14: "Concordia",
+        15: "Formosa",
+        17: "Neuquén-Plottier",
+        18: "Santiago del Estero-La Banda",
+        19: "Jujuy-Palpalá",
+        20: "Río Gallegos",
+        22: "Gran Catamarca",
+        23: "Gran Salta",
+        25: "La Rioja",
+        26: "Gran San Luis",
+        27: "Gran San Juan",
+        29: "Gran Tucumán-Tafí Viejo",
+        30: "Santa Rosa-Toay",
+        31: "Ushuaia-Río Grande",
+        32: "Ciudad Autónoma de Buenos Aires",
+        33: "Partidos del Gran Buenos Aires",
+        34: "Mar del Plata",
+        36: "Río Cuarto",
+        38: "San Nicolás-Villa Constitución",
+        91: "Rawson-Trelew",
+        93: "Viedma-Carmen de Patagones"
+    }
+
+def calcular_dependencia_demografica(path, cod_aglomerado):
+    """
+    Esta función calcula el índice de dependencia demográfica por cada año y trimestre.
+
+    Args:
+        path (str): Ruta al archivo CSV de individuos.
+        cod_aglomerado (int): Código del aglomerado elegido por el usuario.
+
+    Returns:
+        (dict): Diccionario con estructura {año: {trimestre: porcentaje}}.
+    """
+
+    df = pd.read_csv(path, sep=";")
+    df = df[df["AGLOMERADO"] == cod_aglomerado]
+
+    resultado = {}
+
+    for (año, trimestre), grupo in df.groupby(["ANO4", "TRIMESTRE"]):
+        mayores = grupo[grupo["CH06"] >= 65]["PONDERA"].sum()
+        menores = grupo[grupo["CH06"] <= 14]["PONDERA"].sum()
+        activos = grupo[(grupo["CH06"] >= 15) & (grupo["CH06"] <= 64)]["PONDERA"].sum()
+
+        dependencia = (menores + mayores) / activos * 100
+
+        if año not in resultado:
+            resultado[año] = {}
+        resultado[año][trimestre] = dependencia
+
+    return resultado
+    
