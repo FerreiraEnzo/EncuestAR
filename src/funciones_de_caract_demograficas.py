@@ -137,4 +137,39 @@ def calcular_dependencia_demografica(path, cod_aglomerado):
         resultado[año][trimestre] = dependencia
 
     return resultado
+
+def mediana_ponderada(grupo):
+    """
+    Calcula la mediana ponderada de la columna 'CH06' para un grupo dado.
+
+    La mediana ponderada es el valor donde la suma acumulada de los pesos ('PONDERA') 
+    alcanza al menos la mitad del total de pesos del grupo.
+
+    Args:
+        grupo (pd.DataFrame): DataFrame con al menos las columnas 'CH06' (edad) y 'PONDERA' (peso).
+
+    Returns:
+        float: Valor de la mediana ponderada de 'CH06'.
+    """
+    ordenado = grupo.sort_values("CH06").reset_index(drop=True)
+    ordenado["pesos_acumulados"] = ordenado["PONDERA"].cumsum()
+    mitad = ordenado["PONDERA"].sum() / 2
+    mediana = ordenado[ordenado["pesos_acumulados"] >= mitad].iloc[0]["CH06"]
+    return mediana
     
+def media_ponderada(grupo):
+    """
+    Calcula la media ponderada de la columna 'CH06' para un grupo dado.
+
+    La media ponderada se calcula como la suma de los productos de cada valor por su peso,
+    dividido por la suma total de los pesos.
+
+    Args:
+        grupo (pd.DataFrame): DataFrame con al menos las columnas 'CH06' (edad) y 'PONDERA' (peso).
+
+    Returns:
+        float: Valor de la media ponderada de 'CH06'. Retorna 0 si la suma de pesos es cero.
+    """
+    total = grupo["PONDERA"].sum()
+    suma = sum(grupo["CH06"] * grupo["PONDERA"])
+    return suma / total if total > 0 else 0

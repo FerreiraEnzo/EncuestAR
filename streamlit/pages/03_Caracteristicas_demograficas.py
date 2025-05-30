@@ -16,65 +16,70 @@ from src.constants import INDIVIDUAL_FILE
 st.title("Características Demográficas")
 st.divider()
 
-# Cargar el gráfico de promedio de edad por aglomerado (inciso 1.3.2)
-st.markdown("### Edad promedio por aglomerado")
-st.markdown(
-    f"El siguiente gráfico muestra los 32 aglomerados de Argentina, "
-    f"junto con la edad promedio para un período determinado."
-)
+tabs = st.tabs(["Edad promedio por aglomerado", "Edad media y mediana", "Distribución de la población", "Dependencia Demográfica"])
 
-grafico_edad, año, trimestre = grafico_edad_promedio_x_aglomerado(INDIVIDUAL_FILE)
-st.markdown(f"Período: {trimestre}° trimestre de {año}")
-st.pyplot(grafico_edad)
 
-# Cargar el gráfico de edad media y mediana
-st.write(
-    "Este gráfico muestra la edad media y la mediana de los individuos por periodo (año - trimestre)."
-)
-grafico = grafico_mediana_y_media_edad(INDIVIDUAL_FILE)
-st.pyplot(grafico, clear_figure=True)
-
-st.divider()
-# Grafico de la distribucion de la poblacion
-st.subheader("Distribución de la población")
-st.write(
-    "Este grafico muestra la distribucion de la poblacion por grupos de edad y sexo"
-)
-años, trimestres = año_trim_validos(INDIVIDUAL_FILE)
-
-if años and trimestres:
-    año = st.number_input(
-        "Ingrese un año.", min_value=min(años), max_value=max(años), value=min(años)
+with tabs[0]:
+    # Cargar el gráfico de promedio de edad por aglomerado (inciso 1.3.2)
+    st.markdown("### Edad promedio por aglomerado")
+    st.markdown(
+        f"El siguiente gráfico muestra los 32 aglomerados de Argentina, "
+        f"junto con la edad promedio para un período determinado."
     )
-    trimestre = st.selectbox("Seleccione un trimestre.", sorted(trimestres))
-    figura = grafico_distribucion_poblacion(INDIVIDUAL_FILE, año, trimestre)
-    st.pyplot(figura)
-else:
-    st.warning("No hay datos disponibles para mostrar.")
+
+    grafico_edad, año, trimestre = grafico_edad_promedio_x_aglomerado(INDIVIDUAL_FILE)
+    st.markdown(f"Período: {trimestre}° trimestre de {año}")
+    st.pyplot(grafico_edad)
+
+with tabs[1]:
+    # Cargar el gráfico de edad media y mediana
+    st.subheader("Edad media y mediana")
+    st.write(
+        "Este gráfico muestra la edad media y la mediana de los individuos por periodo (año - trimestre)."
+    )
+    grafico = grafico_mediana_y_media_edad(INDIVIDUAL_FILE)
+    st.pyplot(grafico, clear_figure=True)
+
+with tabs[2]:
+    # Grafico de la distribucion de la poblacion
+    st.subheader("Distribución de la población")
+    st.write(
+        "Este grafico muestra la distribucion de la poblacion por grupos de edad y sexo"
+    )
+    años, trimestres = año_trim_validos(INDIVIDUAL_FILE)
+
+    if años and trimestres:
+        año = st.number_input(
+            "Ingrese un año.", min_value=min(años), max_value=max(años), value=min(años)
+        )
+        trimestre = st.selectbox("Seleccione un trimestre.", sorted(trimestres))
+        figura = grafico_distribucion_poblacion(INDIVIDUAL_FILE, año, trimestre)
+        st.pyplot(figura)
+    else:
+        st.warning("No hay datos disponibles para mostrar.")
 
 
-st.divider()
+with tabs[3]:
+    st.subheader("Dependencia Demográfica")
+    st.write(
+        "Este grafico muestra la dependencia demográfica y su evolución del aglomerado elegido"
+    )
 
-st.subheader("Dependencia Demográfica")
-st.write(
-    "Este grafico muestra la dependencia demográfica y su evolución del aglomerado elegido"
-)
+    # Obtengo diccionario de aglomerados
+    aglomerado_cod_nombre = obtener_aglomerados()
 
-# Obtengo diccionario de aglomerados
-aglomerado_cod_nombre = obtener_aglomerados()
+    # Lista de nombres para mostrar en el selectbox
+    lista_nombres = list(aglomerado_cod_nombre.values())
 
-# Lista de nombres para mostrar en el selectbox
-lista_nombres = list(aglomerado_cod_nombre.values())
+    nombre_aglomerado = st.selectbox("Seleccione un aglomerado", lista_nombres)
 
-nombre_aglomerado = st.selectbox("Seleccione un aglomerado", lista_nombres)
+    # Obtengo el código correspondiente al aglomerado elegido por el usuario
+    indice_seleccionado = lista_nombres.index(nombre_aglomerado)
+    cod_aglomerado = list(aglomerado_cod_nombre.keys())[indice_seleccionado]
 
-# Obtengo el código correspondiente al aglomerado elegido por el usuario
-indice_seleccionado = lista_nombres.index(nombre_aglomerado)
-cod_aglomerado = list(aglomerado_cod_nombre.keys())[indice_seleccionado]
+    # Proceso los datos
+    resultado = calcular_dependencia_demografica(INDIVIDUAL_FILE, cod_aglomerado)
 
-# Proceso los datos
-resultado = calcular_dependencia_demografica(INDIVIDUAL_FILE, cod_aglomerado)
-
-# Grafico y muestro el resultado
-fig = graficar_dependencia_demografica(resultado)
-st.pyplot(fig)
+    # Grafico y muestro el resultado
+    fig = graficar_dependencia_demografica(resultado)
+    st.pyplot(fig)

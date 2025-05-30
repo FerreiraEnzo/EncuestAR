@@ -1,4 +1,4 @@
-from .funciones_de_caract_demograficas import edad_promedio_x_aglomerado, ultimo_periodo
+from .funciones_de_caract_demograficas import edad_promedio_x_aglomerado, ultimo_periodo, media_ponderada, mediana_ponderada
 from .constants import INDIVIDUAL_FILE
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -42,12 +42,32 @@ def grafico_edad_promedio_x_aglomerado(path):
 
 
 def grafico_mediana_y_media_edad(path):
-    df = pd.read_csv(path, sep=";")
-    resumen = (
-        df.groupby(["ANO4", "TRIMESTRE"])["CH06"].agg(["mean", "median"]).reset_index()
-    )
-    resumen.columns = ["AÑO", "TRIMESTRE", "EDAD MEDIA", "MEDIANA EDAD"]
+    """
+    Genera un gráfico de línea con la evolución de la edad media y la mediana de edad 
+    por año y trimestre a partir de un archivo CSV.
 
+    El CSV debe contener al menos las columnas 'ANO4' (año), 'TRIMESTRE' (trimestre), 
+    'CH06' (edad) y 'PONDERA' (peso para cálculo ponderado). Se calcula la media y mediana 
+    ponderada por año y trimestre, y luego se grafica la serie temporal.
+
+    Args:
+        path (str): Ruta al archivo CSV con los datos.
+
+    Returns:
+        matplotlib.pyplot: Objeto pyplot configurado con el gráfico listo para mostrar o guardar.
+    """
+    df = pd.read_csv(path, sep=";")
+    resultados = []
+    for (año, trimestre), grupo in df.groupby(["ANO4", "TRIMESTRE"]):
+        media = media_ponderada(grupo)
+        mediana = mediana_ponderada(grupo)
+        resultados.append({
+            "AÑO": año,
+            "TRIMESTRE": trimestre,
+            "EDAD MEDIA": media,
+            "MEDIANA EDAD": mediana
+        })
+    resumen = pd.DataFrame(resultados)
     # Convertir el año y trimestre a un formato de periodo
     resumen["periodo"] = (
         resumen["AÑO"].astype(str) + " T" + resumen["TRIMESTRE"].astype(str)
@@ -162,7 +182,7 @@ def graficar_dependencia_demografica(resultado):
     ax.set_title("Índice de Dependencia Demográfica")
     ax.set_xlabel("Período (año - trimestre)")
     ax.set_ylabel("Dependencia (%)")
-    # ax.grid(True)
+    ax.grid(True)
     plt.xticks(rotation=45)
     plt.tight_layout()
 
