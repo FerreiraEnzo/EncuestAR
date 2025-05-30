@@ -1,4 +1,4 @@
-from constants import (
+from .constants import (
     HABITANTES,
     AMBIENTES,
     CH06,

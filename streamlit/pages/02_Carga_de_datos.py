@@ -1,13 +1,17 @@
 import streamlit as st
-from src.rango_fechas import desde_hasta, consistencia_de_datos
+from src.rango_fechas import desde_hasta, consistencia_de_datos, carga_de_datos
 
 st.title("Carga de Datos.")
 st.divider()
 comprobar = consistencia_de_datos()
 if comprobar[0]:
-    st.write("Consistencia de datos exitosa.")
-    desde, hasta = desde_hasta(comprobar[1])
-    st.write(f"El sistema contiene información desde {desde} hasta el {hasta}.")
+    if len(comprobar[1]) == 0:
+        st.warning("Carpeta vacia.")
+    else:
+        st.write("Consistencia de datos exitosa.")
+        desde, hasta = desde_hasta(comprobar[1])
+        st.write(f"El sistema contiene información desde {desde} hasta el {hasta}.")
+        carga_de_datos()
 
 else:
     for hogares in comprobar[1]:

@@ -1,6 +1,6 @@
 import csv
 import os
-from traductores import (
+from .traductores import (
     traducir_ch04,
     traducir_nivel_educacion,
     traducir_condicion_laboral,
@@ -11,7 +11,7 @@ from traductores import (
     traducir_condicion_habitabilidad,
 )
 
-from constants import TEMP_FILE, INDIVIDUAL_FILE, HOGAR_FILE
+from .constants import TEMP_FILE, INDIVIDUAL_FILE, HOGAR_FILE
 
 
 def armar_columnas_ind():

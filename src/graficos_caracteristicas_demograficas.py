@@ -1,18 +1,16 @@
-import pandas as pd
-import matplotlib.pyplot as plt
-from .funciones_de_caract_demograficas import (
-    edad_promedio_x_aglomerado,
-    ultimo_periodo
-)
+from .funciones_de_caract_demograficas import edad_promedio_x_aglomerado, ultimo_periodo
 from .constants import INDIVIDUAL_FILE
+import matplotlib.pyplot as plt
+import pandas as pd
+
 
 def grafico_edad_promedio_x_aglomerado(path):
     """
     Genera un gráfico de barras con la edad promedio por aglomerado.
-    
+
     Args:
         path (str): Ruta al archivo CSV de individuos.
-        
+
     Return:
         - figura: Figura del gráfico para mostrar en Streamlit.
         - año (int): Último año disponible del path.
@@ -28,7 +26,12 @@ def grafico_edad_promedio_x_aglomerado(path):
     figura, ax = plt.subplots(figsize=(12, 6))
 
     # Eje x: número (str) de aglomerados. Eje Y: Edad promedio
-    ax.bar(df["Aglomerado"].astype(str), df["Edad Promedio"], color="skyblue", edgecolor="black")
+    ax.bar(
+        df["Aglomerado"].astype(str),
+        df["Edad Promedio"],
+        color="skyblue",
+        edgecolor="black",
+    )
 
     # Personalizo los textos de los ejes y el principal
     ax.set_xlabel("Código de Aglomerado", fontsize=12)
@@ -36,19 +39,36 @@ def grafico_edad_promedio_x_aglomerado(path):
     ax.set_title("Edad Promedio por Aglomerado", fontsize=14, weight="bold")
 
     return figura, año, trimestre
-    
+
+
 def grafico_mediana_y_media_edad(path):
     df = pd.read_csv(path, sep=";")
-    resumen = df.groupby(["ANO4", "TRIMESTRE"])["CH06"].agg(["mean", "median"]).reset_index()
+    resumen = (
+        df.groupby(["ANO4", "TRIMESTRE"])["CH06"].agg(["mean", "median"]).reset_index()
+    )
     resumen.columns = ["AÑO", "TRIMESTRE", "EDAD MEDIA", "MEDIANA EDAD"]
 
     # Convertir el año y trimestre a un formato de periodo
-    resumen["periodo"] = resumen["AÑO"].astype(str) + " T" + resumen["TRIMESTRE"].astype(str)
+    resumen["periodo"] = (
+        resumen["AÑO"].astype(str) + " T" + resumen["TRIMESTRE"].astype(str)
+    )
 
     # Configurar el gráfico
     plt.figure(figsize=(12, 6))
-    plt.plot(resumen["periodo"], resumen["EDAD MEDIA"], marker='o', label="Edad Media", color='blue')
-    plt.plot(resumen["periodo"], resumen["MEDIANA EDAD"], marker='x', label="Mediana Edad", color='orange')
+    plt.plot(
+        resumen["periodo"],
+        resumen["EDAD MEDIA"],
+        marker="o",
+        label="Edad Media",
+        color="blue",
+    )
+    plt.plot(
+        resumen["periodo"],
+        resumen["MEDIANA EDAD"],
+        marker="x",
+        label="Mediana Edad",
+        color="orange",
+    )
 
     # Personalizar el gráfico
     plt.title("Edad Media y Mediana por Periodo")
@@ -58,35 +78,42 @@ def grafico_mediana_y_media_edad(path):
     plt.legend()
     plt.grid()
     plt.tight_layout()
-    
+
     return plt
+
 
 def grafico_distribucion_poblacion(path, año, trimestre):
     """
     Genera un gráfico de barras dobles que muestra la distribución
         de la población por grupos de edad y sexo.
-    
+
     Args:
         path (str): Ruta al archivo CSV de individuos.
         año (int): Año para filtrar los datos.
         trimestre (int): Trimestre para filtrar los datos.
-    
+
     Return:
         fig: Grafico para mostrar en Streamlit
     """
     df = pd.read_csv(path, sep=";")
 
-    #Filtrar por año y trimestre
+    # Filtrar por año y trimestre
     filtro = (df["ANO4"] == año) & (df["TRIMESTRE"] == trimestre)
     df_filtrado = df[filtro]
 
-    #Crear grupos de edad
+    # Crear grupos de edad
     bins = list(range(0, 101, 10)) + [150]  # 0-9, 10-19, ..., 100+
     labels = [f"{i}-{i+9}" for i in range(0, 100, 10)] + ["100+"]
-    df_filtrado["grupo_edad"] = pd.cut(df_filtrado["CH06"], bins=bins, labels=labels, right=False)
+    df_filtrado["grupo_edad"] = pd.cut(
+        df_filtrado["CH06"], bins=bins, labels=labels, right=False
+    )
 
-    #Agrupar por grupo de edad y sexo
-    df_agrupado = df_filtrado.groupby(["grupo_edad", "CH04_str"])["PONDERA"].sum().unstack(fill_value=0)
+    # Agrupar por grupo de edad y sexo
+    df_agrupado = (
+        df_filtrado.groupby(["grupo_edad", "CH04_str"])["PONDERA"]
+        .sum()
+        .unstack(fill_value=0)
+    )
 
     # Ordenar grupos
     df_agrupado = df_agrupado.loc[labels]
@@ -127,9 +154,9 @@ def graficar_dependencia_demografica(resultado):
             periodos.append(periodo)
             valores.append(valor)
 
-    # Creo figura 
+    # Creo figura
     fig, ax = plt.subplots(figsize=(10, 5))
-    ax.plot(periodos, valores, marker='o', color='blue')
+    ax.plot(periodos, valores, marker="o", color="blue")
 
     # Personalizar gráfico
     ax.set_title("Índice de Dependencia Demográfica")
@@ -140,8 +167,3 @@ def graficar_dependencia_demografica(resultado):
     plt.tight_layout()
 
     return fig
-
-
-
-
-grafico_mediana_y_media_edad(INDIVIDUAL_FILE)

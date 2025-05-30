@@ -1,6 +1,8 @@
 import csv
-from .constants import FILE_DIRECTORY
-from .merge import diferenciarArch
+from .constants import FILE_DIRECTORY, HOGAR_FILE, INDIVIDUAL_FILE
+from .merge import diferenciarArch, UnirArchivos
+from .verificador import evaluar
+from .armador_columnas import armar_columnas_ind, armar_columnas_hog
 
 
 def consistencia_de_datos():
@@ -47,25 +49,23 @@ def desde_hasta(trimestres):
     Returns:
         tuple: retorna la fechas del limite inferior y superior.
     """
-    principios_de_trimestre = {"1": "1", "2": "4", "3": "7", "4": "10"}
-    desde = min(trimestres)
-    hasta = max(trimestres)
-    desde = principios_de_trimestre[desde[1]] + "/20" + desde[2:]
-    hasta = str((int(hasta[1]) * 3)) + "/20" + hasta[2:]
-    return desde, hasta
+    if trimestres:
+        principios_de_trimestre = {"1": "1", "2": "4", "3": "7", "4": "10"}
+        desde = min(trimestres)
+        hasta = max(trimestres)
+        desde = principios_de_trimestre[desde[1]] + "/20" + desde[2:]
+        hasta = str((int(hasta[1]) * 3)) + "/20" + hasta[2:]
+        return desde, hasta
+    return None, None
 
 
-if __name__ == "__main__":
-    comprobar = consistencia_de_datos()
-    if comprobar[0]:
-        print("Consistencia de datos exitosa.")
-        print(desde_hasta(comprobar[1]))
-    else:
-        for hogares in comprobar[1]:
-            print(
-                f"Faltan datos del año 20{hogares[2:]}, trimestre {hogares[1]}. \n -Archivo: usu_hogar_{hogares}"
-            )
-        for individuos in comprobar[2]:
-            print(
-                f"Faltan datos del año 20{individuos[2:]}, trimestre {individuos[1]}. \n -Archivo: usu_individual_{individuos}"
-            )
+def carga_de_datos():
+    """Realiza la carga de datos a partir de los datasets de la carpeta files."""
+    hogar = diferenciarArch(FILE_DIRECTORY, "usu_hogar")
+    UnirArchivos(hogar, HOGAR_FILE)
+    if evaluar(HOGAR_FILE):
+        armar_columnas_hog()
+    individual = diferenciarArch(FILE_DIRECTORY, "usu_individual")
+    UnirArchivos(individual, INDIVIDUAL_FILE)
+    if evaluar(INDIVIDUAL_FILE):
+        armar_columnas_ind()
