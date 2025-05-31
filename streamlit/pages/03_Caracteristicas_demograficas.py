@@ -4,13 +4,14 @@ from src.graficos_caracteristicas_demograficas import (
     grafico_distribucion_poblacion,
     graficar_dependencia_demografica,
 )
-from src.funciones_de_caract_demograficas import (
+from src.funciones_pag_3 import (
     año_trim_validos,
     calcular_dependencia_demografica,
     obtener_aglomerados,
 )
 
 import streamlit as st
+import pandas as pd
 from src.constants import INDIVIDUAL_FILE
 
 st.title("Características Demográficas")
@@ -30,6 +31,10 @@ with tabs[0]:
     grafico_edad, año, trimestre = grafico_edad_promedio_x_aglomerado(INDIVIDUAL_FILE)
     st.markdown(f"Período: {trimestre}° trimestre de {año}")
     st.pyplot(grafico_edad)
+    st.write("Referencia de códigos de aglomerado: ")
+    aglomerados = obtener_aglomerados()
+    df_aglomerados = pd.DataFrame(aglomerados.items(), columns=["Código", "Aglomerado"])
+    st.table(df_aglomerados)
 
 with tabs[1]:
     # Cargar el gráfico de edad media y mediana

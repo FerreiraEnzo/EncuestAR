@@ -1,4 +1,4 @@
-from .funciones_de_caract_demograficas import edad_promedio_x_aglomerado, ultimo_periodo, media_ponderada, mediana_ponderada
+from .funciones_pag_3 import edad_promedio_x_aglomerado, ultimo_periodo, media_ponderada, mediana_ponderada
 from .constants import INDIVIDUAL_FILE
 import matplotlib.pyplot as plt
 import pandas as pd
