@@ -2,48 +2,44 @@ import pandas as pd
 from .funciones_pag_3 import obtener_aglomerados
 
 def cuantos_años(df_hogares):
-    """Genera una lista de los años disponibles en el dataset.
+    """
+    Genera una lista de los años disponibles en el dataset.
+
+    Args:
+        df_hogares (DataFrame): Dataset completo o filtrado.
 
     Returns:
-        list: Lista de años.
+        list: Lista ordenada de años disponibles en el dataset más la opción "Todos".
     """
     return sorted(df_hogares["ANO4"].unique().tolist()) + ["Todos"]
 
 
-def hogares_entrevistados(choice, df_hogares):
-    """Recorre el dataset y devuelve cuantos hogares fueron entrevistados en ese año.
+def hogares_entrevistados(df_hogares):
+    """
+    Calcula la cantidad total ponderada de viviendas incluidas en el dataset.
 
     Args:
-        choice (str): Seleccion de año.
-        df_hogares (dataframe): Dataset.
+        df_hogares (DataFrame): Dataset ya filtrado por año o sin filtrar.
 
     Returns:
-        int: Todos los hogares entrevistados.
+        float: Suma de la variable de ponderación que representa hogares entrevistados.
     """
-    if choice != "Todos":
-        df_filtrado = df_hogares[df_hogares["ANO4"] == choice]
-    else:
-        df_filtrado = df_hogares
-    return df_filtrado["PONDERA"].sum()
+    return df_hogares["PONDERA"].sum()
 
-def material_predominante_pisos(path, año):
+def material_predominante_pisos(df_hogares):
     """
-    Recorre el archivo de hogares y calcula, para cada aglomerado, el material
-    predominante en los pisos interiores de las viviendas.
+    Calcula, para cada aglomerado, el material predominante en los pisos interiores
+    de las viviendas utilizando la ponderación.
 
     Args:
-        path (str): ruta al dataset de hogares.
-        año: año seleccionado o 'Todos'.
+        df_hogares (DataFrame): Dataset ya filtrado por año o sin filtrar.
 
     Returns:
-        dataframe: Número de aglomerado y material predominante.
+        DataFrame: DataFrame con columnas 'AGLOMERADO' y 'Material Predominante',
+                   mostrando el material predominante en pisos interiores por aglomerado.
     """
-    df = pd.read_csv(path, delimiter=';')
 
-    if año != "Todos":
-        df = df[df["ANO4"] == int(año)]
-
-    agrupado = df.groupby(["AGLOMERADO", "IV3"])["PONDERA"].sum().reset_index()
+    agrupado = df_hogares.groupby(["AGLOMERADO", "IV3"])["PONDERA"].sum().reset_index()
     
     # Para cada aglomerado, busco el índice donde 'pondera' es mayor
     max_material_x_aglomerado = agrupado.groupby("AGLOMERADO")["PONDERA"].idxmax()
@@ -64,5 +60,16 @@ def material_predominante_pisos(path, año):
     resultado["AGLOMERADO"] = resultado["AGLOMERADO"].map(aglomerados)
     # Elimino la columna IV3
     resultado = resultado[["AGLOMERADO", "Material Predominante"]]
+    
+    return resultado
+
+def baño_en_el_hogar(df_hogares):
+    df = df_hogares.copy()
+    df["tiene_baño"] = df["IV9"] == 1
+    agrupado = df.groupby("AGLOMERADO")
+    proporciones = agrupado.apply(lambda x: (x["tiene_baño"] * x["PONDERA"]).sum() / x["PONDERA"].sum())*100
+    aglomerados = obtener_aglomerados()
+    resultado = proporciones.reset_index()
+    resultado.columns = ["AGLOMERADO", "Proporcion de Hogares con baño dentro de la vivienda"]
     
     return resultado

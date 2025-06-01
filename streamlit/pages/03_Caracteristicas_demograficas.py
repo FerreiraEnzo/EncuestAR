@@ -1,4 +1,4 @@
-from src.graficos_caracteristicas_demograficas import (
+from src.graficos_pag_3 import (
     grafico_mediana_y_media_edad,
     grafico_edad_promedio_x_aglomerado,
     grafico_distribucion_poblacion,
