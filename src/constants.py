@@ -56,3 +56,6 @@ OCUPSINBAÑO = 2
 
 # paths de streamlit
 PAGES_DIRECTORY = DATA_PATH / "streamlit" / "pages"
+
+# path del .json de coordenadas
+CORDS = DATA_PATH / "aglomerados_coordenadas.json"
