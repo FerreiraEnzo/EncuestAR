@@ -3,6 +3,21 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 def grafico_hogar_con_baño_en_la_vivienda(dataframe):
+    """
+    Genera un gráfico de barras que muestra la proporción de hogares con baño dentro de la vivienda,
+    desagregado por aglomerado.
+
+    Parameters
+    ----------
+    dataframe : pandas.DataFrame
+        DataFrame que contiene información sobre los hogares, incluyendo las columnas necesarias
+        para calcular la proporción de hogares con baño ('IV9', 'PONDERA' y 'AGLOMERADO').
+
+    Returns
+    -------
+    matplotlib.figure.Figure
+        Objeto Figure de matplotlib con el gráfico de barras generado.
+    """
     df = baño_en_el_hogar(dataframe)
 
     df = df.sort_values("AGLOMERADO")

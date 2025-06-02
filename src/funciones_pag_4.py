@@ -69,6 +69,21 @@ def material_predominante_pisos(df_hogares):
 
 
 def baño_en_el_hogar(df_hogares):
+    """
+    Calcula el porcentaje de hogares con baño dentro de la vivienda, ponderado por aglomerado.
+
+    Parameters
+    ----------
+    df_hogares : pandas.DataFrame
+        DataFrame que contiene información sobre los hogares, incluyendo las columnas
+        'IV9' (indicador de baño en la vivienda), 'PONDERA' (ponderador) y 'AGLOMERADO'.
+
+    Returns
+    -------
+    pandas.DataFrame
+        DataFrame con dos columnas: 'AGLOMERADO' y 'Proporcion de Hogares con baño dentro de la vivienda',
+        que indica el porcentaje ponderado de hogares con baño dentro por cada aglomerado.
+    """
     df = df_hogares.copy()
     df["tiene_baño"] = df["IV9"] == 1
     agrupado = df.groupby("AGLOMERADO")
@@ -89,6 +104,22 @@ def baño_en_el_hogar(df_hogares):
 
 
 def cond_de_habitabilidad(df_hogares):
+    """
+    Calcula el porcentaje ponderado de hogares según su condición de habitabilidad, por aglomerado.
+
+    Parameters
+    ----------
+    df_hogares : pandas.DataFrame
+        DataFrame que contiene información sobre los hogares, incluyendo las columnas
+        'AGLOMERADO', 'CONDICION_DE_HABITABILIDAD' y 'PONDERA'.
+
+    Returns
+    -------
+    pandas.DataFrame
+        DataFrame en formato pivot con los aglomerados como filas, las distintas condiciones
+        de habitabilidad como columnas, y los valores representando el porcentaje ponderado
+        de hogares en cada condición.
+    """
     # cuento la cantidad del pondera por cada condicion en cada aglomerado
     cuantos_x_algo = (
         df_hogares.groupby(["AGLOMERADO", "CONDICION_DE_HABITABILIDAD"])["PONDERA"]
