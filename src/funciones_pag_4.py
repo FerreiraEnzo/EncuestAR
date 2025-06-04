@@ -104,6 +104,19 @@ def baño_en_el_hogar(df_hogares):
 
 
 def evolucion_regimen_de_tenencia(df_hogares, cod_aglomerado, tenencias_seleccionadas):
+    """
+    Calcula la evolución trimestral del régimen de tenencia de viviendas
+    para un aglomerado y año específico.
+
+    Args:
+        df_hogares (DataFrame): Dataset de hogares ya filtrado por año o sin filtrar.
+        cod_aglomerado (int): Código del aglomerado seleccionado.
+        tenencias_seleccionadas (list): Lista de regímenes seleccionados. Si está vacía, se incluyen todos.
+
+    Returns:
+        DataFrame: DataFrame con columnas 'TRIMESTRE', 'Régimen de tenencia' y 'Cantidad de hogares'.
+    """
+
     dic_tenencia = {
         1: "Propietario de la vivienda y el terreno",
         2: "Propietario de la vivienda solamente",

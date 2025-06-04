@@ -34,6 +34,17 @@ def grafico_hogar_con_baño_en_la_vivienda(dataframe):
     return fig
 
 def grafico_regimen_de_tenencia(df_tenencia):
+    """
+    Genera un gráfico de líneas que muestra la evolución trimestral de la cantidad
+    de hogares según el régimen de tenencia.
+
+    Args:
+        df_tenencia (DataFrame): DataFrame con los datos agrupados por trimestre y régimen de tenencia.
+
+    Returns:
+        Figure: Objeto de Matplotlib con el gráfico final.
+    """
+
     fig, ax = plt.subplots(figsize=(8, 5))
 
     pivot_df = df_tenencia.pivot(index="TRIMESTRE", columns="Régimen de tenencia", values="Cantidad de hogares")
