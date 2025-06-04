@@ -1,4 +1,4 @@
-from .funciones_pag_4 import baño_en_el_hogar
+from .funciones_pag_4 import baño_en_el_hogar, distribucion_tipo_de_viviendas
 import pandas as pd
 import matplotlib.pyplot as plt
 
@@ -61,4 +61,31 @@ def grafico_regimen_de_tenencia(df_tenencia):
     ax.legend(title="Régimen", fontsize=8, loc="upper left")
 
     plt.tight_layout()
+    return fig
+
+
+def grafico_tipo_de_viviendas(df_hogares):
+    """
+    Genera un gráfico de torta que muestra la proporción de tipos de viviendas.
+
+    Parameters
+    ----------
+    df_hogares (DataFrame): pandas.DataFrame
+        DataFrame de hogares.
+
+    Returns
+    -------
+    matplotlib.figure.Figure
+        Objeto de matplotlib con el gráfico de torta generado.
+    """
+
+    df = distribucion_tipo_de_viviendas(df_hogares)
+
+    fig, ax = plt.subplots()
+    ax.pie(
+        df["Porcentaje (%)"],
+        labels=df["Tipo de vivienda"],
+        autopct="%1.1f%%"
+    )
+    ax.set_title("Distribución de tipos de viviendas")
     return fig

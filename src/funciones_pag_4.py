@@ -195,3 +195,41 @@ def cond_de_habitabilidad(df_hogares):
     ).fillna(
         0
     )  # rellena con 0 los que no tienen nada
+
+
+def tipos_de_vivienda(df_hogares):
+    """
+    Calcula el porcentaje ponderado de cada tipo de vivienda según la columna 'IV1'.
+
+    Args:
+        df_hogares (pd.DataFrame): DataFrame con datos de hogares sin filtrar.
+
+    Returns:
+        pd.DataFrame: DataFrame con columnas 'Tipo de vivienda' y 'Porcentaje (%)'.
+    """
+
+
+    tipos_vivienda = {
+        1: "Casa",
+        2: "Departamento",
+        3: "Pieza en inquilinato",
+        4: "Pieza en hotel/pensión",
+        5: "Local no construido para habitación"
+    }
+
+    # Calculo total para porcentaje
+    total = df_hogares["PONDERA"].sum()
+
+    # Agrupar por tipo de vivienda y sumar ponderaciones
+    df_tipo = df_hogares.groupby("IV1")["PONDERA"].sum().reset_index()
+
+    # Calculo porcentaje
+    df_tipo["Porcentaje (%)"] = (df_tipo["PONDERA"] / total) * 100
+
+    # Reemplazar los códigos por los nombres correspondientes
+    df_tipo["Tipo de vivienda"] = df_tipo["IV1"].map(tipos_vivienda)
+
+    # Ordeno de manera descendente 
+    df_tipo = df_tipo.sort_values(by="Porcentaje (%)", ascending=False)
+
+    return df_tipo

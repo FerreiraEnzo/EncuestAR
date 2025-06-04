@@ -9,8 +9,9 @@ from src.funciones_pag_4 import (
     obtener_regimen_tenencia,
     evolucion_regimen_de_tenencia,
     cond_de_habitabilidad,
+    tipos_de_vivienda
 )
-from src.graficos_pag_4 import grafico_hogar_con_baño_en_la_vivienda, grafico_regimen_de_tenencia
+from src.graficos_pag_4 import grafico_hogar_con_baño_en_la_vivienda, grafico_regimen_de_tenencia, grafico_tipo_de_viviendas
 from src.funciones_pag_3 import obtener_aglomerados
 
 st.title("Características de la vivienda")
@@ -47,6 +48,12 @@ else:
         st.write(
             f"La cantidad de viviendas incluidas en esta encuesta son: {hogares_entrevistados(df_hogares)}"
         )
+
+    with tabs[1]:
+        st.subheader("Proporción de viviendas según su tipo")
+        df_tipos = tipos_de_vivienda(df_hogares)
+        fig = grafico_tipo_de_viviendas(df_tipos)
+        st.pyplot(fig)    
 
     with tabs[2]:
         # Calculo material predominante de los pisos por aglomerado (inciso 1.4.3)
