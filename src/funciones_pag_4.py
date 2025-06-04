@@ -103,6 +103,40 @@ def baño_en_el_hogar(df_hogares):
     return resultado
 
 
+def evolucion_regimen_de_tenencia(df_hogares, cod_aglomerado, tenencias_seleccionadas):
+    dic_tenencia = {
+        1: "Propietario de la vivienda y el terreno",
+        2: "Propietario de la vivienda solamente",
+        3: "Inquilino / arrendatario de la vivienda",
+        4: "Ocupante por pago de impuestos / expensas",
+        5: "Ocupante en relación de dependencia",
+        6: "Ocupante gratuito (con permiso)",
+        7: "Ocupante de hecho (sin permiso)",
+        8: "Está en sucesión"
+    }
+
+    # Filtro por aglomerado
+    df = df_hogares[df_hogares["AGLOMERADO"] == cod_aglomerado].copy()
+
+    # Reemplazo los códigos por su str
+    df["Régimen de tenencia"] = df["II7"].map(dic_tenencia)
+
+    # Filtro por regímenes seleccionados (si no están todos)
+    if tenencias_seleccionadas:
+        df = df[df["Régimen de tenencia"].isin(tenencias_seleccionadas)]
+
+    # Agrupo por trimestre y régimen, sumo pondera
+    resultado = (
+        df.groupby(["TRIMESTRE", "Régimen de tenencia"])["PONDERA"]
+        .sum()
+        .reset_index()
+        .rename(columns={"PONDERA": "Cantidad de hogares"})
+        .sort_values("TRIMESTRE")
+    )
+
+    return resultado
+
+
 def cond_de_habitabilidad(df_hogares):
     """
     Calcula el porcentaje ponderado de hogares según su condición de habitabilidad, por aglomerado.

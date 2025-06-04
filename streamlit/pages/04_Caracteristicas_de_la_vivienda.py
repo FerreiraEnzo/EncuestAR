@@ -6,9 +6,10 @@ from src.funciones_pag_4 import (
     cuantos_años,
     hogares_entrevistados,
     material_predominante_pisos,
+    evolucion_regimen_de_tenencia,
     cond_de_habitabilidad,
 )
-from src.graficos_pag_4 import grafico_hogar_con_baño_en_la_vivienda
+from src.graficos_pag_4 import grafico_hogar_con_baño_en_la_vivienda, grafico_regimen_de_tenencia
 from src.funciones_pag_3 import obtener_aglomerados
 
 st.title("Características de la vivienda")
@@ -65,6 +66,47 @@ else:
             aglomerados.items(), columns=["Código", "Aglomerado"]
         )
         st.table(df_aglomerados)
+
+    with tabs[4]:
+        # Calculo evolución de régimen de tenencia (inciso 1.4.5)
+        st.subheader("Régimen de Tenencia")
+        st.write(
+            "Este gráfico muestra la evolución del régimen de tenencia (propia, alquilada, cedida, etc.) para un aglomerado y año seleccionado."
+        )
+
+        # SELECTOR DE AGLOMERADOS 
+        # Obtengo diccionario de aglomerados
+        aglomerado_cod_nombre = obtener_aglomerados()
+
+        # Lista de nombres para mostrar en el selectbox
+        lista_nombres = list(aglomerado_cod_nombre.values())
+        nombre_aglomerado = st.selectbox("Seleccione un aglomerado", lista_nombres)
+
+        # Obtengo el código correspondiente al aglomerado elegido por el usuario
+        indice_seleccionado = lista_nombres.index(nombre_aglomerado)
+        cod_aglomerado = list(aglomerado_cod_nombre.keys())[indice_seleccionado]
+
+        # SELECTOR DE REGIMEN DE TENENCIA
+        dic_tenencia = {
+            1: "Propietario de la vivienda y el terreno",
+            2: "Propietario de la vivienda solamente",
+            3: "Inquilino / arrendatario de la vivienda",
+            4: "Ocupante por pago de impuestos / expensas",
+            5: "Ocupante en relación de dependencia",
+            6: "Ocupante gratuito (con permiso)",
+            7: "Ocupante de hecho (sin permiso)",
+            8: "Está en sucesión"
+        }
+
+        tipos_tenencia = st.multiselect(
+            "Seleccionar tipo(s) de tenencia",
+            options=list(dic_tenencia.values()),  
+            placeholder="Seleccioná una, varias o todas las opciones"
+        )
+
+        df_tenencia = evolucion_regimen_de_tenencia(df_hogares, cod_aglomerado, tipos_tenencia)
+        fig = grafico_regimen_de_tenencia(df_tenencia)
+        st.pyplot(fig)
 
     with tabs[6]:
         # porcentaje de viviendas por condicion de habitabilidad

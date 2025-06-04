@@ -32,3 +32,22 @@ def grafico_hogar_con_baño_en_la_vivienda(dataframe):
     ax.set_ylabel("Proporción de Hogares con Baño (%)", fontsize=12)
     ax.set_title("Proporción de Hogares con Baño dentro de la Vivienda por Aglomerado", fontsize=14, weight="bold")
     return fig
+
+def grafico_regimen_de_tenencia(df_tenencia):
+    fig, ax = plt.subplots(figsize=(8, 5))
+
+    pivot_df = df_tenencia.pivot(index="TRIMESTRE", columns="Régimen de tenencia", values="Cantidad de hogares")
+
+    # Dibujo una línea por régimen de tenencia
+    for columna in pivot_df.columns:
+        ax.plot(pivot_df.index, pivot_df[columna], marker="o", label=columna)
+    
+    ax.set_title("Evolución trimestral del régimen de tenencia", fontsize=13, weight="bold")
+    ax.set_xlabel("Trimestre", fontsize=11)
+    ax.set_ylabel("Cantidad de hogares", fontsize=11)
+    ax.set_xticks([1, 2, 3, 4])
+    ax.grid(True, linestyle="--", alpha=0.5) 
+    ax.legend(title="Régimen", fontsize=8, loc="upper left")
+
+    plt.tight_layout()
+    return fig
