@@ -1,4 +1,4 @@
-from .funciones_pag_4 import baño_en_el_hogar, distribucion_tipo_de_viviendas
+from .funciones_pag_4 import baño_en_el_hogar, tipos_de_vivienda
 import pandas as pd
 import matplotlib.pyplot as plt
 
@@ -79,7 +79,7 @@ def grafico_tipo_de_viviendas(df_hogares):
         Objeto de matplotlib con el gráfico de torta generado.
     """
 
-    df = distribucion_tipo_de_viviendas(df_hogares)
+    df = tipos_de_vivienda(df_hogares)
 
     fig, ax = plt.subplots()
     ax.pie(
