@@ -1,4 +1,63 @@
 import pandas as pd
+from src.constants import INDIVIDUAL_FILE
+
+def obtener_periodos_disponibles(path):
+    """
+    Genera un diccionario con los años disponibles como claves y, para cada uno,
+    una lista de trimestres disponibles según los datos cargados en el archivo.
+
+    Args:
+        path (str): Ruta al archivo CSV con todos los datos.
+
+    Returns:
+        dict: Diccionario con la estructura {año: [trimestres disponibles]}.
+    """
+    df = pd.read_csv(path, sep=";")
+
+    disponibles = (
+        df[["ANO4", "TRIMESTRE"]]
+        .drop_duplicates()
+        .sort_values(["ANO4", "TRIMESTRE"])
+    )
+
+    trimestres_por_año = {}
+    for _, fila in disponibles.iterrows():
+        anio = fila["ANO4"]
+        trimestre = fila["TRIMESTRE"]
+        trimestres_por_año.setdefault(anio, []).append(trimestre)
+
+    return trimestres_por_año
+
+def calcular_desocupados_por_nivel(año_selec, trimestre_selec):
+    """
+    Calcula la cantidad de personas desocupadas según su nivel educativo.
+
+    Args:
+        año_selec (int): Año seleccionado por el usuario.
+        trimestre_selec (int): Trimestre seleccionado por el usuario.
+
+    Returns:
+        resultado (pd.Dataframe): Un DataFrame con dos columnas:
+            - 'NIVEL_ED': Código del nivel educativo alcanzado.
+            - 'Cantidad de personas': Suma ponderada de personas desocupadas para cada nivel educativo.
+    """
+    df = pd.read_csv(INDIVIDUAL_FILE, sep=";")
+    
+    # Filtro por año y trimestre seleccionados
+    df_filtrado = df[(df["ANO4"] == año_selec) & (df["TRIMESTRE"] == trimestre_selec)]
+    
+    # Filtro personas desocupadas
+    desocupados = df_filtrado[df_filtrado["ESTADO"] == 2]
+    
+    # Agrupo por nivel educativo y sumo pondera
+    resultado = (
+        desocupados.groupby("NIVEL_ED")["PONDERA"]
+        .sum()
+        .reset_index(name="Cantidad de personas")
+        .sort_values("Cantidad de personas", ascending=False)
+    )
+    
+    return resultado
 
 def calcular_tasa_de_desempleo(df, aglomerado):
     """

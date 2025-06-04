@@ -6,7 +6,8 @@ from pathlib import Path
 from src.verificador import evaluar
 from src.constants import INDIVIDUAL_FILE
 from src.funciones_pag_3 import obtener_aglomerados
-from src.graficos_pag_5 import grafico_tasa_de_desempleo
+from src.funciones_pag_5 import obtener_periodos_disponibles, calcular_desocupados_por_nivel
+from src.graficos_pag_5 import grafico_tasa_de_desempleo, grafico_desocupados_por_nivel
 
 st.title("Actividad y empleo")
 st.divider()
@@ -14,10 +15,29 @@ st.divider()
 
 if not evaluar(INDIVIDUAL_FILE):
     st.warning(
-        "Los datos no estan bien cargados, porfavor asegurese de que todo esta en orden e intentelo nuevamente."
+        "Los datos no están bien cargados, por favor asegúrese de que todo está en orden e intentelo nuevamente."
     )
 else:
-    tabs = st.tabs(["personas desocupadas", "tasa de desempleo", "tasa de empleo", "personas ocupadas", "mapa tasa de empleo y desempleo"])
+    tabs = st.tabs(["Personas desocupadas", "Tasa de desempleo", "Tasa de empleo", "Personas ocupadas", "Mapa tasa de empleo y desempleo"])
+
+    with tabs[0]:
+        st.subheader("Personas desocupadas")
+        st.write(
+            "Este gráfico muestra la cantidad de personas desocupadas según sus estudios alcanzados, para un año y trimestre seleccionado."
+        )
+        periodos_disponibles = obtener_periodos_disponibles(INDIVIDUAL_FILE)
+        st.markdown("Seleccioná un año y trimestre")
+
+        # Selectores de año y trimestre
+        años = sorted(periodos_disponibles.keys())
+        año_seleccionado = st.selectbox("Año", años)
+        trimestres = periodos_disponibles[año_seleccionado]
+        trimestre_seleccionado = st.selectbox("Trimestre", trimestres)
+
+        df_resultado = calcular_desocupados_por_nivel(año_seleccionado, trimestre_seleccionado)
+        fig = grafico_desocupados_por_nivel(df_resultado, año_seleccionado, trimestre_seleccionado)
+        st.pyplot(fig)
+
 
     with tabs[1]:
 

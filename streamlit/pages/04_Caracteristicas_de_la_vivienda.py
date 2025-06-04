@@ -6,6 +6,7 @@ from src.funciones_pag_4 import (
     cuantos_años,
     hogares_entrevistados,
     material_predominante_pisos,
+    obtener_regimen_tenencia,
     evolucion_regimen_de_tenencia,
     cond_de_habitabilidad,
 )
@@ -87,16 +88,7 @@ else:
         cod_aglomerado = list(aglomerado_cod_nombre.keys())[indice_seleccionado]
 
         # SELECTOR DE REGIMEN DE TENENCIA
-        dic_tenencia = {
-            1: "Propietario de la vivienda y el terreno",
-            2: "Propietario de la vivienda solamente",
-            3: "Inquilino / arrendatario de la vivienda",
-            4: "Ocupante por pago de impuestos / expensas",
-            5: "Ocupante en relación de dependencia",
-            6: "Ocupante gratuito (con permiso)",
-            7: "Ocupante de hecho (sin permiso)",
-            8: "Está en sucesión"
-        }
+        dic_tenencia = obtener_regimen_tenencia()
 
         tipos_tenencia = st.multiselect(
             "Seleccionar tipo(s) de tenencia",

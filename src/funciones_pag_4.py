@@ -102,6 +102,21 @@ def baño_en_el_hogar(df_hogares):
 
     return resultado
 
+def obtener_regimen_tenencia():
+    """
+    Return:
+        (dict): Devuelve un diccionario con valores y significados de cada regimen de tenencia.
+    """
+    return {
+        1: "Propietario de la vivienda y el terreno",
+        2: "Propietario de la vivienda solamente",
+        3: "Inquilino / arrendatario de la vivienda",
+        4: "Ocupante por pago de impuestos / expensas",
+        5: "Ocupante en relación de dependencia",
+        6: "Ocupante gratuito (con permiso)",
+        7: "Ocupante de hecho (sin permiso)",
+        8: "Está en sucesión"
+    }
 
 def evolucion_regimen_de_tenencia(df_hogares, cod_aglomerado, tenencias_seleccionadas):
     """
@@ -117,16 +132,7 @@ def evolucion_regimen_de_tenencia(df_hogares, cod_aglomerado, tenencias_seleccio
         DataFrame: DataFrame con columnas 'TRIMESTRE', 'Régimen de tenencia' y 'Cantidad de hogares'.
     """
 
-    dic_tenencia = {
-        1: "Propietario de la vivienda y el terreno",
-        2: "Propietario de la vivienda solamente",
-        3: "Inquilino / arrendatario de la vivienda",
-        4: "Ocupante por pago de impuestos / expensas",
-        5: "Ocupante en relación de dependencia",
-        6: "Ocupante gratuito (con permiso)",
-        7: "Ocupante de hecho (sin permiso)",
-        8: "Está en sucesión"
-    }
+    dic_tenencia = obtener_regimen_tenencia()
 
     # Filtro por aglomerado
     df = df_hogares[df_hogares["AGLOMERADO"] == cod_aglomerado].copy()
