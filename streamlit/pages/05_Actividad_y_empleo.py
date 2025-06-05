@@ -7,7 +7,11 @@ from src.verificador import evaluar
 from src.constants import INDIVIDUAL_FILE
 from src.funciones_pag_3 import obtener_aglomerados
 from src.funciones_pag_5 import obtener_periodos_disponibles, calcular_desocupados_por_nivel
-from src.graficos_pag_5 import grafico_tasa_de_desempleo, grafico_desocupados_por_nivel
+from src.graficos_pag_5 import (
+    grafico_tasa_de_desempleo,
+    grafico_desocupados_por_nivel,
+    grafico_tasa_empleo
+)
 
 st.title("Actividad y empleo")
 st.divider()
@@ -61,3 +65,26 @@ else:
         grafico = grafico_tasa_de_desempleo(df, cod_aglomerado)
         st.pyplot(grafico)
 
+    with tabs[2]:
+
+        st.subheader("Tasa de empleo.")
+
+        df = pd.read_csv(INDIVIDUAL_FILE, sep=';', low_memory=False, usecols=[
+        "ANO4", "TRIMESTRE","AGLOMERADO", "CH06", "PONDERA", "ESTADO"])
+
+        aglomerado_cod_nombre = obtener_aglomerados()
+
+        # Lista de nombres para mostrar en el selectbox
+        lista_nombres = list(aglomerado_cod_nombre.values())
+
+        nombre_cod = {v:k for k, v in aglomerado_cod_nombre.items()}
+        nombre_aglomerado = st.selectbox(
+            "Seleccione un aglomerado", ["Todo el pais"] + lista_nombres
+        )
+
+        if nombre_aglomerado == "Todo el pais":
+            grafico = grafico_tasa_empleo(df, aglomerado_cod_nombre)
+        else:
+            cod_aglomerado = nombre_cod.get(nombre_aglomerado)
+            grafico = grafico_tasa_empleo(df, aglomerado_cod_nombre, cod_aglomerado)
+        st.pyplot(grafico)

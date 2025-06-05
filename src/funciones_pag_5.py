@@ -110,3 +110,36 @@ def calcular_tasa_de_desempleo(df, aglomerado):
     agrupado["TASA_DESEMPLEO"] = (agrupado["DESOCUPADOS"] / (agrupado["OCUPADOS"] + agrupado["DESOCUPADOS"])) * 100
 
     return agrupado[["PERIODO", "TASA_DESEMPLEO"]]
+
+def calcular_tasa_empleo(df):
+    """
+    Calcula la tasa de empleo por año y trimestre para todo el país.
+
+    La tasa de empleo se define como el cociente entre la cantidad de personas ocupadas
+    y la suma de ocupados más desocupados, multiplicado por 100. Se consideran:
+    - Estado 1: Ocupado
+    - Estado 2: Desocupado
+    - Estado 3: Inactivo
+    
+    Args:
+        df (pandas.DataFrame): DataFrame que contiene informacion de los individuos
+
+    Returns:
+        pandas.DataFrame: Un nuevo DataFrame con columnas:
+            - 'ANO4': Año
+            - 'TRIMESTRE': Trimestre
+            - 'TASA_EMPLEO': Tasa de empleo calculada para ese periodo.
+            - 'PERIODO': Trimestre y año en formato str - ej: T4 2024
+    """
+
+    # Filtrar estado laboral - 1:ocupado, 2:desocupado, 3:inactivo
+    df = df[df['ESTADO'].isin([1, 2, 3])]
+
+    # Agrupar por año y trimestre
+    tasas = df.groupby(['ANO4', 'TRIMESTRE']).apply(
+        lambda x: 100 * ((x['ESTADO'] == 1) * x['PONDERA']).sum() / (x['PONDERA'].sum())
+    ).reset_index(name='TASA_EMPLEO')
+
+    tasas['PERIODO'] = 'T' + tasas['TRIMESTRE'].astype(str) + ' ' + tasas['ANO4'].astype(str)
+
+    return tasas.sort_values(by=['ANO4', 'TRIMESTRE'])
