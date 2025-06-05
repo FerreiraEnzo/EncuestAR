@@ -5,11 +5,10 @@ from src.graficos_pag_3 import (
     graficar_dependencia_demografica,
 )
 from src.funciones_pag_3 import (
-    año_trim_validos,
     calcular_dependencia_demografica,
     obtener_aglomerados,
 )
-
+from src.funciones_pag_5 import obtener_periodos_disponibles
 from src.verificador import evaluar
 
 import streamlit as st
@@ -73,18 +72,19 @@ else:
         st.write(
             "Este grafico muestra la distribucion de la poblacion por grupos de edad y sexo"
         )
-        años, trimestres = año_trim_validos(INDIVIDUAL_FILE)
+        anio_trimestres_dict = obtener_periodos_disponibles(INDIVIDUAL_FILE)
 
-        if años and trimestres:
-            año = st.number_input(
-                "Ingrese un año.",
-                min_value=min(años),
-                max_value=max(años),
-                value=min(años),
+        if anio_trimestres_dict:
+            anios = sorted(anio_trimestres_dict.keys())
+            anio = st.number_input(
+                    "Ingrese un año.", min_value=min(anios), max_value=max(anios), value=min(anios)
             )
-            trimestre = st.selectbox("Seleccione un trimestre.", sorted(trimestres))
-            figura = grafico_distribucion_poblacion(INDIVIDUAL_FILE, año, trimestre)
-            st.pyplot(figura)
+            trimestre = st.selectbox("Seleccione un trimestre.", [1, 2, 3, 4],)
+            if trimestre in anio_trimestres_dict[anio]:
+                figura = grafico_distribucion_poblacion(INDIVIDUAL_FILE, anio, trimestre)
+                st.pyplot(figura)
+            else:
+                st.warning(f"No hay datos disponibles para el {trimestre}° trimestre de {anio}.")
         else:
             st.warning("No hay datos disponibles para mostrar.")
 
