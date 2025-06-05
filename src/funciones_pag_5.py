@@ -1,6 +1,7 @@
 import pandas as pd
 from src.constants import INDIVIDUAL_FILE
 
+
 def obtener_periodos_disponibles(path):
     """
     Genera un diccionario con los años disponibles como claves y, para cada uno,
@@ -15,9 +16,7 @@ def obtener_periodos_disponibles(path):
     df = pd.read_csv(path, sep=";")
 
     disponibles = (
-        df[["ANO4", "TRIMESTRE"]]
-        .drop_duplicates()
-        .sort_values(["ANO4", "TRIMESTRE"])
+        df[["ANO4", "TRIMESTRE"]].drop_duplicates().sort_values(["ANO4", "TRIMESTRE"])
     )
 
     trimestres_por_año = {}
@@ -27,6 +26,7 @@ def obtener_periodos_disponibles(path):
         trimestres_por_año.setdefault(anio, []).append(trimestre)
 
     return trimestres_por_año
+
 
 def calcular_desocupados_por_nivel(año_selec, trimestre_selec):
     """
@@ -42,13 +42,13 @@ def calcular_desocupados_por_nivel(año_selec, trimestre_selec):
             - 'Cantidad de personas': Suma ponderada de personas desocupadas para cada nivel educativo.
     """
     df = pd.read_csv(INDIVIDUAL_FILE, sep=";")
-    
+
     # Filtro por año y trimestre seleccionados
     df_filtrado = df[(df["ANO4"] == año_selec) & (df["TRIMESTRE"] == trimestre_selec)]
-    
+
     # Filtro personas desocupadas
     desocupados = df_filtrado[df_filtrado["ESTADO"] == 2]
-    
+
     # Agrupo por nivel educativo y sumo pondera
     resultado = (
         desocupados.groupby("NIVEL_ED")["PONDERA"]
@@ -56,8 +56,9 @@ def calcular_desocupados_por_nivel(año_selec, trimestre_selec):
         .reset_index(name="Cantidad de personas")
         .sort_values("Cantidad de personas", ascending=False)
     )
-    
+
     return resultado
+
 
 def calcular_tasa_de_desempleo(df, aglomerado):
     """
@@ -92,24 +93,37 @@ def calcular_tasa_de_desempleo(df, aglomerado):
 
     df_filtrado = df.copy()
 
-    #filtro por aglomerado si no se seleccionó el nivel país
+    # filtro por aglomerado si no se seleccionó el nivel país
     if aglomerado != 0:
         df_filtrado = df[df["AGLOMERADO"] == aglomerado]
 
-    #filtro por ocupados y desocupados
+    # filtro por ocupados y desocupados
     df_filtrado = df_filtrado[df_filtrado["ESTADO"].isin([1, 2])]
 
     # creo columna periodo
-    df_filtrado["PERIODO"] = df_filtrado["ANO4"].astype(str) + " T" + df_filtrado["TRIMESTRE"].astype(str)
+    df_filtrado["PERIODO"] = (
+        df_filtrado["ANO4"].astype(str) + " T" + df_filtrado["TRIMESTRE"].astype(str)
+    )
 
-    agrupado = df_filtrado.groupby("PERIODO").apply(lambda x: pd.Series({
-        "OCUPADOS": x[x["ESTADO"] == 1]["PONDERA"].sum(),
-        "DESOCUPADOS": x[x["ESTADO"] == 2]["PONDERA"].sum(),
-    })).reset_index()
+    agrupado = (
+        df_filtrado.groupby("PERIODO")
+        .apply(
+            lambda x: pd.Series(
+                {
+                    "OCUPADOS": x[x["ESTADO"] == 1]["PONDERA"].sum(),
+                    "DESOCUPADOS": x[x["ESTADO"] == 2]["PONDERA"].sum(),
+                }
+            )
+        )
+        .reset_index()
+    )
 
-    agrupado["TASA_DESEMPLEO"] = (agrupado["DESOCUPADOS"] / (agrupado["OCUPADOS"] + agrupado["DESOCUPADOS"])) * 100
+    agrupado["TASA_DESEMPLEO"] = (
+        agrupado["DESOCUPADOS"] / (agrupado["OCUPADOS"] + agrupado["DESOCUPADOS"])
+    ) * 100
 
     return agrupado[["PERIODO", "TASA_DESEMPLEO"]]
+
 
 def calcular_tasa_empleo(df):
     """
@@ -120,7 +134,7 @@ def calcular_tasa_empleo(df):
     - Estado 1: Ocupado
     - Estado 2: Desocupado
     - Estado 3: Inactivo
-    
+
     Args:
         df (pandas.DataFrame): DataFrame que contiene informacion de los individuos
 
@@ -133,13 +147,51 @@ def calcular_tasa_empleo(df):
     """
 
     # Filtrar estado laboral - 1:ocupado, 2:desocupado, 3:inactivo
-    df = df[df['ESTADO'].isin([1, 2, 3])]
+    df = df[df["ESTADO"].isin([1, 2, 3])]
 
     # Agrupar por año y trimestre
-    tasas = df.groupby(['ANO4', 'TRIMESTRE']).apply(
-        lambda x: 100 * ((x['ESTADO'] == 1) * x['PONDERA']).sum() / (x['PONDERA'].sum())
-    ).reset_index(name='TASA_EMPLEO')
+    tasas = (
+        df.groupby(["ANO4", "TRIMESTRE"])
+        .apply(
+            lambda x: 100
+            * ((x["ESTADO"] == 1) * x["PONDERA"]).sum()
+            / (x["PONDERA"].sum())
+        )
+        .reset_index(name="TASA_EMPLEO")
+    )
 
-    tasas['PERIODO'] = 'T' + tasas['TRIMESTRE'].astype(str) + ' ' + tasas['ANO4'].astype(str)
+    tasas["PERIODO"] = (
+        "T" + tasas["TRIMESTRE"].astype(str) + " " + tasas["ANO4"].astype(str)
+    )
 
-    return tasas.sort_values(by=['ANO4', 'TRIMESTRE'])
+    return tasas.sort_values(by=["ANO4", "TRIMESTRE"])
+
+
+def color_tasa_desempleo(quien):
+    """Define de que color se va a imprimir el punto en el mapa
+
+    Args:
+        quien (DataFrame): df con 2 columnas: "TASA_DESEMPLEO" y "PERIODO"
+
+    Returns:
+        str: color del punto.
+    """
+    if quien["TASA_DESEMPLEO"].iloc[0] < quien["TASA_DESEMPLEO"].iloc[-1]:
+        return "red"
+    else:
+        return "green"
+
+
+def color_tasa_empleo(quien):
+    """Define de que color se va a imprimir el punto en el mapa
+
+    Args:
+        quien (DataFrame): df con 2 columnas: "TASA_EMPLEO" y "PERIODO"
+
+    Returns:
+        str: color del punto.
+    """
+    if quien["TASA_EMPLEO"].iloc[0] < quien["TASA_EMPLEO"].iloc[-1]:
+        return "green"
+    else:
+        return "red"

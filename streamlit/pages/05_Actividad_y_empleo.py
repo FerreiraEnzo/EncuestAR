@@ -6,12 +6,22 @@ from pathlib import Path
 from src.verificador import evaluar
 from src.constants import INDIVIDUAL_FILE
 from src.funciones_pag_3 import obtener_aglomerados
-from src.funciones_pag_5 import obtener_periodos_disponibles, calcular_desocupados_por_nivel
+from src.funciones_pag_5 import (
+    obtener_periodos_disponibles,
+    calcular_desocupados_por_nivel,
+    color_tasa_desempleo,
+    color_tasa_empleo,
+    calcular_tasa_empleo,
+    calcular_tasa_de_desempleo,
+)
 from src.graficos_pag_5 import (
     grafico_tasa_de_desempleo,
     grafico_desocupados_por_nivel,
-    grafico_tasa_empleo
+    grafico_tasa_empleo,
+    mapa_tasas,
 )
+import folium
+from streamlit_folium import st_folium
 
 st.title("Actividad y empleo")
 st.divider()
@@ -22,7 +32,17 @@ if not evaluar(INDIVIDUAL_FILE):
         "Los datos no están bien cargados, por favor asegúrese de que todo está en orden e intentelo nuevamente."
     )
 else:
-    tabs = st.tabs(["Personas desocupadas", "Tasa de desempleo", "Tasa de empleo", "Personas ocupadas", "Mapa tasa de empleo y desempleo"])
+    tabs = st.tabs(
+        [
+            "Personas desocupadas",
+            "Tasa de desempleo",
+            "Tasa de empleo",
+            "Personas ocupadas",
+            "Mapa tasa de empleo y desempleo",
+        ]
+    )
+
+    df = pd.read_csv(INDIVIDUAL_FILE, sep=";", low_memory=False)
 
     with tabs[0]:
         st.subheader("Personas desocupadas")
@@ -38,16 +58,17 @@ else:
         trimestres = periodos_disponibles[año_seleccionado]
         trimestre_seleccionado = st.selectbox("Trimestre", trimestres)
 
-        df_resultado = calcular_desocupados_por_nivel(año_seleccionado, trimestre_seleccionado)
-        fig = grafico_desocupados_por_nivel(df_resultado, año_seleccionado, trimestre_seleccionado)
+        df_resultado = calcular_desocupados_por_nivel(
+            año_seleccionado, trimestre_seleccionado
+        )
+        fig = grafico_desocupados_por_nivel(
+            df_resultado, año_seleccionado, trimestre_seleccionado
+        )
         st.pyplot(fig)
-
 
     with tabs[1]:
 
         st.subheader("Tasa de desempleo por aglomerado")
-
-        df = pd.read_csv(INDIVIDUAL_FILE, sep=";")
 
         # Obtengo diccionario de aglomerados
         aglomerado_cod_nombre = obtener_aglomerados()
@@ -69,15 +90,19 @@ else:
 
         st.subheader("Tasa de empleo.")
 
-        df = pd.read_csv(INDIVIDUAL_FILE, sep=';', low_memory=False, usecols=[
-        "ANO4", "TRIMESTRE","AGLOMERADO", "CH06", "PONDERA", "ESTADO"])
+        df = pd.read_csv(
+            INDIVIDUAL_FILE,
+            sep=";",
+            low_memory=False,
+            usecols=["ANO4", "TRIMESTRE", "AGLOMERADO", "CH06", "PONDERA", "ESTADO"],
+        )
 
         aglomerado_cod_nombre = obtener_aglomerados()
 
         # Lista de nombres para mostrar en el selectbox
         lista_nombres = list(aglomerado_cod_nombre.values())
 
-        nombre_cod = {v:k for k, v in aglomerado_cod_nombre.items()}
+        nombre_cod = {v: k for k, v in aglomerado_cod_nombre.items()}
         nombre_aglomerado = st.selectbox(
             "Seleccione un aglomerado", ["Todo el pais"] + lista_nombres
         )
@@ -88,3 +113,27 @@ else:
             cod_aglomerado = nombre_cod.get(nombre_aglomerado)
             grafico = grafico_tasa_empleo(df, aglomerado_cod_nombre, cod_aglomerado)
         st.pyplot(grafico)
+
+    with tabs[4]:
+        st.subheader("Mapa de tasa de empleo y desempleo")
+        aglomerados = obtener_aglomerados()
+
+        tipo_tasa = st.radio("Seleccione el tipo de tasa", ["Empleo", "Desempleo"])
+
+        choice = st.selectbox("seleccione un aglomerado", aglomerados.values())
+
+        # obtengo el codigo del aglomerado seleccionado
+        index = {v: k for k, v in aglomerados.items()}[choice]
+
+        if tipo_tasa == "Empleo":
+            quien = calcular_tasa_empleo(df)
+            color = color_tasa_empleo(quien)
+
+        else:
+            quien = calcular_tasa_de_desempleo(df, index).sort_values(
+                by="TASA_DESEMPLEO", ascending=True
+            )
+            color = color_tasa_desempleo(quien)
+
+        st.write(quien)
+        st_folium(mapa_tasas(choice, index, color))
