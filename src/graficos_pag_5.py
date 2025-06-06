@@ -107,26 +107,23 @@ def grafico_tasa_de_desempleo(df, aglomerado):
 
 def grafico_tasa_empleo(df, aglomerado_cod_nombre, aglomerado=None):
     """
-    Genera un gráfico de la tasa de empleo por trimestre a lo largo del tiempo.
-
-    Si se especifica un aglomerado, se filtran los datos antes de calcular la tasa.
-    El gráfico incluye una línea de tiempo con la evolución de la tasa de empleo.
+    Genera un gráfico de la tasa de empleo por trimestre a lo largo del tiempo para
+    un aglomerado específico o para todo el país si no se especifica.
 
     Args:
-        df (pandas.DataFrame): DataFrame que contiene las columnas 'ANO4', 'TRIMESTRE',
-            'TASA_EMPLEO', 'PERIODO'.
+        df (pandas.DataFrame): DataFrame que contiene las columnas: 'PERIODO', 'TASA_EMPLEO'.
         aglomerado_cod_nombre (dict): Diccionario con claves numéricas de aglomerado y
             valores con sus nombres (cod:nombre).
         aglomerado (int or None, optional): Código del aglomerado a filtrar. Si es None,
             se calcula para todo el país.
+    Returns:
+        matplotlib.figure.Figure: Objeto de figura con el gráfico de la tasa de empleo.
     """
-    if aglomerado is not None:
-        df = df[df["AGLOMERADO"] == aglomerado]
 
-    tasas = calcular_tasa_empleo(df)
+    df_tasa = calcular_tasa_empleo(df, aglomerado)
 
     fig, ax = plt.subplots(figsize=(10, 5))
-    ax.plot(tasas["PERIODO"], tasas["TASA_EMPLEO"], marker="o")
+    ax.plot(df_tasa["PERIODO"], df_tasa["TASA_EMPLEO"], marker="o")
     ax.set_xlabel("Periodo (Trimestre y Año)")
     ax.set_ylabel("Tasa de Empleo (%)")
     ax.set_title(

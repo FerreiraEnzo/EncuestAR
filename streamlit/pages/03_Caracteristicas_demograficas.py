@@ -76,17 +76,12 @@ else:
 
         if anio_trimestres_dict:
             anios = sorted(anio_trimestres_dict.keys())
-            anio = st.number_input(
-                    "Ingrese un año.", min_value=min(anios), max_value=max(anios), value=min(anios)
-            )
-            trimestre = st.selectbox("Seleccione un trimestre.", [1, 2, 3, 4],)
-            if trimestre in anio_trimestres_dict[anio]:
-                figura = grafico_distribucion_poblacion(INDIVIDUAL_FILE, anio, trimestre)
-                st.pyplot(figura)
-            else:
-                st.warning(f"No hay datos disponibles para el {trimestre}° trimestre de {anio}.")
-        else:
-            st.warning("No hay datos disponibles para mostrar.")
+            anio = st.selectbox("Seleccione un año.", anios)
+
+            trimestre = st.selectbox("Seleccione un trimestre.", anio_trimestres_dict[anio]) 
+
+            figura = grafico_distribucion_poblacion(INDIVIDUAL_FILE, anio, trimestre)
+            st.pyplot(figura)
 
     with tabs[3]:
         st.subheader("Dependencia Demográfica")

@@ -125,29 +125,28 @@ def calcular_tasa_de_desempleo(df, aglomerado):
     return agrupado[["PERIODO", "TASA_DESEMPLEO"]]
 
 
-def calcular_tasa_empleo(df):
+def calcular_tasa_empleo(df, aglomerado=None):
     """
     Calcula la tasa de empleo por año y trimestre para todo el país.
 
     La tasa de empleo se define como el cociente entre la cantidad de personas ocupadas
-    y la suma de ocupados más desocupados, multiplicado por 100. Se consideran:
-    - Estado 1: Ocupado
-    - Estado 2: Desocupado
-    - Estado 3: Inactivo
+        y la suma de ocupados más desocupados, multiplicado por 100.
 
     Args:
         df (pandas.DataFrame): DataFrame que contiene informacion de los individuos
-
+        aglomerado (int, optional): Código del aglomerado a filtrar. Si es None,
+            se calcula para todo el país.
     Returns:
         pandas.DataFrame: Un nuevo DataFrame con columnas:
-            - 'ANO4': Año
-            - 'TRIMESTRE': Trimestre
+            - 'PERIODO': Trimestre y año en formato str - ej: 2024 T1
             - 'TASA_EMPLEO': Tasa de empleo calculada para ese periodo.
-            - 'PERIODO': Trimestre y año en formato str - ej: T4 2024
     """
 
-    # Filtrar estado laboral - 1:ocupado, 2:desocupado, 3:inactivo
-    df = df[df["ESTADO"].isin([1, 2, 3])]
+    if aglomerado is not None:
+        df = df[df["AGLOMERADO"] == aglomerado]
+
+    # Filtrar estado laboral
+    df = df[df["ESTADO"].isin([0, 1, 2, 3])]
 
     # Agrupar por año y trimestre
     tasas = (
@@ -160,11 +159,14 @@ def calcular_tasa_empleo(df):
         .reset_index(name="TASA_EMPLEO")
     )
 
+    # Agrego columna para el periodo en formato str
     tasas["PERIODO"] = (
-        "T" + tasas["TRIMESTRE"].astype(str) + " " + tasas["ANO4"].astype(str)
+        tasas["ANO4"].astype(str) + " T" + tasas["TRIMESTRE"].astype(str)
     )
 
-    return tasas.sort_values(by=["ANO4", "TRIMESTRE"])
+    tasas = tasas.drop(columns=["ANO4", "TRIMESTRE"])
+
+    return tasas[["PERIODO", "TASA_EMPLEO"]]
 
 
 def color_tasa_desempleo(quien):
