@@ -74,11 +74,6 @@ else:
         )
         grafico = grafico_hogar_con_baño_en_la_vivienda(df_hogares)
         st.pyplot(grafico)
-        aglomerados = obtener_aglomerados()
-        df_aglomerados = pd.DataFrame(
-            aglomerados.items(), columns=["Código", "Aglomerado"]
-        )
-        st.table(df_aglomerados)
 
     with tabs[4]:
         # Calculo evolución de régimen de tenencia (inciso 1.4.5)

@@ -1,11 +1,12 @@
 from .funciones_pag_4 import baño_en_el_hogar, tipos_de_vivienda
 import pandas as pd
 import matplotlib.pyplot as plt
+from .funciones_pag_4 import obtener_aglomerados
 
 def grafico_hogar_con_baño_en_la_vivienda(dataframe):
     """
-    Genera un gráfico de barras que muestra la proporción de hogares con baño dentro de la vivienda,
-    desagregado por aglomerado.
+    Genera un gráfico de barras horizontal que muestra la proporción de hogares con baño dentro de la vivienda,
+    desagregado por aglomerado (con nombre en lugar de código).
 
     Parameters
     ----------
@@ -18,19 +19,23 @@ def grafico_hogar_con_baño_en_la_vivienda(dataframe):
     matplotlib.figure.Figure
         Objeto Figure de matplotlib con el gráfico de barras generado.
     """
-    df = baño_en_el_hogar(dataframe)
+    nombre_aglomerados = obtener_aglomerados()
 
+    df = baño_en_el_hogar(dataframe)
     df = df.sort_values("AGLOMERADO")
-    fig, ax = plt.subplots(figsize=(12, 6))
-    ax.bar(
-        df["AGLOMERADO"].astype(str),
+    df["Nombre Aglomerado"] = df["AGLOMERADO"].map(nombre_aglomerados)
+
+    fig, ax = plt.subplots(figsize=(10, 8))
+    ax.barh(
+        df["Nombre Aglomerado"],
         df["Proporcion de Hogares con baño dentro de la vivienda"],
         color="skyblue",
         edgecolor="black",
     )
-    ax.set_xlabel("Aglomerado", fontsize=12)
-    ax.set_ylabel("Proporción de Hogares con Baño (%)", fontsize=12)
+    ax.set_xlabel("Proporción de Hogares con Baño (%)", fontsize=12)
+    ax.set_ylabel("Aglomerado", fontsize=12)
     ax.set_title("Proporción de Hogares con Baño dentro de la Vivienda por Aglomerado", fontsize=14, weight="bold")
+    plt.tight_layout()
     return fig
 
 def grafico_regimen_de_tenencia(df_tenencia):
