@@ -51,8 +51,8 @@ def desde_hasta(trimestres):
     """
     if trimestres:
         principios_de_trimestre = {"1": "1", "2": "4", "3": "7", "4": "10"}
-        desde = min(trimestres)
-        hasta = max(trimestres)
+        desde = min(trimestres, key=lambda x: x[2:] + x[1])
+        hasta = max(trimestres, key=lambda x: x[2:] + x[1])
         desde = principios_de_trimestre[desde[1]] + "/20" + desde[2:]
         hasta = str((int(hasta[1]) * 3)) + "/20" + hasta[2:]
         return desde, hasta

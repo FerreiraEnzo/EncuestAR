@@ -119,13 +119,13 @@ else:
 
         if tipo_tasa == "Empleo":
             quien = calcular_tasa_de_empleo(df, index).sort_values(
-                by="TASA_EMPLEO", ascending=True
+                by="PERIODO", ascending=True
             )
             color = color_tasa_empleo(quien)
 
         else:
             quien = calcular_tasa_de_desempleo(df, index).sort_values(
-                by="TASA_DESEMPLEO", ascending=True
+                by="PERIODO", ascending=True
             )
             color = color_tasa_desempleo(quien)
 

@@ -9,9 +9,13 @@ from src.funciones_pag_4 import (
     obtener_regimen_tenencia,
     evolucion_regimen_de_tenencia,
     cond_de_habitabilidad,
-    tipos_de_vivienda
+    tipos_de_vivienda,
 )
-from src.graficos_pag_4 import grafico_hogar_con_baño_en_la_vivienda, grafico_regimen_de_tenencia, grafico_tipo_de_viviendas
+from src.graficos_pag_4 import (
+    grafico_hogar_con_baño_en_la_vivienda,
+    grafico_regimen_de_tenencia,
+    grafico_tipo_de_viviendas,
+)
 from src.funciones_pag_3 import obtener_aglomerados
 
 st.title("Características de la vivienda")
@@ -53,7 +57,7 @@ else:
         st.subheader("Proporción de viviendas según su tipo")
         df_tipos = tipos_de_vivienda(df_hogares)
         fig = grafico_tipo_de_viviendas(df_tipos)
-        st.pyplot(fig)    
+        st.pyplot(fig)
 
     with tabs[2]:
         # Calculo material predominante de los pisos por aglomerado (inciso 1.4.3)
@@ -82,7 +86,7 @@ else:
             "Este gráfico muestra la evolución del régimen de tenencia (propia, alquilada, cedida, etc.) para un aglomerado y año seleccionado."
         )
 
-        # SELECTOR DE AGLOMERADOS 
+        # SELECTOR DE AGLOMERADOS
         # Obtengo diccionario de aglomerados
         aglomerado_cod_nombre = obtener_aglomerados()
 
@@ -99,11 +103,13 @@ else:
 
         tipos_tenencia = st.multiselect(
             "Seleccionar tipo(s) de tenencia",
-            options=list(dic_tenencia.values()),  
-            placeholder="Seleccioná una, varias o todas las opciones"
+            options=list(dic_tenencia.values()),
+            placeholder="Seleccioná una, varias o todas las opciones",
         )
 
-        df_tenencia = evolucion_regimen_de_tenencia(df_hogares, cod_aglomerado, tipos_tenencia)
+        df_tenencia = evolucion_regimen_de_tenencia(
+            df_hogares, cod_aglomerado, tipos_tenencia
+        )
         fig = grafico_regimen_de_tenencia(df_tenencia)
         st.pyplot(fig)
 
@@ -111,6 +117,9 @@ else:
         # porcentaje de viviendas por condicion de habitabilidad
         st.subheader('Porcentaje de viviendas por la condicion de "Habitabilidad"')
         tabla = cond_de_habitabilidad(df_hogares)
+        dic_aglomerados = obtener_aglomerados()
+        tabla = tabla.reset_index()
+        tabla["AGLOMERADO"] = tabla["AGLOMERADO"].replace(dic_aglomerados)
         st.table(tabla)
 
         st.download_button(
