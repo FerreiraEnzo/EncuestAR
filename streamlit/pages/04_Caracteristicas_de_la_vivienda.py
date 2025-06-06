@@ -10,6 +10,7 @@ from src.funciones_pag_4 import (
     evolucion_regimen_de_tenencia,
     cond_de_habitabilidad,
     tipos_de_vivienda,
+    viviendas_en_villa_de_emergencia,
 )
 from src.graficos_pag_4 import (
     grafico_hogar_con_baño_en_la_vivienda,
@@ -112,6 +113,14 @@ else:
         )
         fig = grafico_regimen_de_tenencia(df_tenencia)
         st.pyplot(fig)
+
+    with tabs[5]:
+        # porcentaje de viviendas en villas de emergencia
+        st.subheader("Porcentaje de viviendas en villas de emergencia")
+        aglomerados = obtener_aglomerados()
+        tabla = viviendas_en_villa_de_emergencia(df_hogares)
+        tabla["AGLOMERADO"] = tabla["AGLOMERADO"].map(aglomerados)
+        st.table(tabla)
 
     with tabs[6]:
         # porcentaje de viviendas por condicion de habitabilidad
