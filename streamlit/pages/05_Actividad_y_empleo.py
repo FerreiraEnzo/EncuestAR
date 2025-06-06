@@ -11,13 +11,13 @@ from src.funciones_pag_5 import (
     calcular_desocupados_por_nivel,
     color_tasa_desempleo,
     color_tasa_empleo,
-    calcular_tasa_empleo,
+    calcular_tasa_de_empleo,
     calcular_tasa_de_desempleo,
 )
 from src.graficos_pag_5 import (
     grafico_tasa_de_desempleo,
     grafico_desocupados_por_nivel,
-    grafico_tasa_empleo,
+    grafico_tasa_de_empleo,
     mapa_tasas,
 )
 import folium
@@ -88,30 +88,22 @@ else:
 
     with tabs[2]:
 
-        st.subheader("Tasa de empleo.")
+        st.subheader("Tasa de empleo por aglomerado")
 
-        df = pd.read_csv(
-            INDIVIDUAL_FILE,
-            sep=";",
-            low_memory=False,
-            usecols=["ANO4", "TRIMESTRE", "AGLOMERADO", "CH06", "PONDERA", "ESTADO"],
-        )
-
+        # Obtengo diccionario de aglomerados
         aglomerado_cod_nombre = obtener_aglomerados()
+        aglomerado_cod_nombre[0] = "nivel pais"
 
         # Lista de nombres para mostrar en el selectbox
         lista_nombres = list(aglomerado_cod_nombre.values())
 
-        nombre_cod = {v: k for k, v in aglomerado_cod_nombre.items()}
-        nombre_aglomerado = st.selectbox(
-            "Seleccione un aglomerado", ["Todo el pais"] + lista_nombres
-        )
+        nombre_aglomerado = st.selectbox("Seleccione un aglomerado:", lista_nombres)
 
-        if nombre_aglomerado == "Todo el pais":
-            grafico = grafico_tasa_empleo(df, aglomerado_cod_nombre)
-        else:
-            cod_aglomerado = nombre_cod.get(nombre_aglomerado)
-            grafico = grafico_tasa_empleo(df, aglomerado_cod_nombre, cod_aglomerado)
+        # Obtengo el código correspondiente al aglomerado elegido por el usuario
+        indice_seleccionado = lista_nombres.index(nombre_aglomerado)
+        cod_aglomerado = list(aglomerado_cod_nombre.keys())[indice_seleccionado]
+
+        grafico = grafico_tasa_de_empleo(df, cod_aglomerado)
         st.pyplot(grafico)
 
     with tabs[4]:
@@ -126,7 +118,9 @@ else:
         index = {v: k for k, v in aglomerados.items()}[choice]
 
         if tipo_tasa == "Empleo":
-            quien = calcular_tasa_empleo(df)
+            quien = calcular_tasa_de_empleo(df, index).sort_values(
+                by="TASA_EMPLEO", ascending=True
+            )
             color = color_tasa_empleo(quien)
 
         else:

@@ -125,48 +125,69 @@ def calcular_tasa_de_desempleo(df, aglomerado):
     return agrupado[["PERIODO", "TASA_DESEMPLEO"]]
 
 
-def calcular_tasa_empleo(df, aglomerado=None):
+def calcular_tasa_de_empleo(df, aglomerado):
     """
-    Calcula la tasa de empleo por año y trimestre para todo el país.
+    Calcula la tasa de desempleo (%) por período a partir de un DataFrame con datos individuales.
 
-    La tasa de empleo se define como el cociente entre la cantidad de personas ocupadas
-        y la suma de ocupados más desocupados, multiplicado por 100.
+    Parámetros:
+    -----------
+    df : pandas.DataFrame
+        DataFrame que contiene la información individual. Debe tener al menos las columnas:
+        - 'AGLOMERADO' : código del aglomerado geográfico
+        - 'ESTADO'     : estado de actividad (1 = ocupado, 2 = desocupado)
+        - 'PONDERA'    : factor de ponderación para cada registro
+        - 'ANO4'       : año de la encuesta
+        - 'TRIMESTRE'  : trimestre de la encuesta
 
-    Args:
-        df (pandas.DataFrame): DataFrame que contiene informacion de los individuos
-        aglomerado (int, optional): Código del aglomerado a filtrar. Si es None,
-            se calcula para todo el país.
-    Returns:
-        pandas.DataFrame: Un nuevo DataFrame con columnas:
-            - 'PERIODO': Trimestre y año en formato str - ej: 2024 T1
-            - 'TASA_EMPLEO': Tasa de empleo calculada para ese periodo.
+    aglomerado : int
+        Código del aglomerado para filtrar. Si es 0, calcula la tasa para todo el país.
+
+    Retorna:
+    --------
+    pandas.DataFrame
+        DataFrame con columnas:
+        - 'PERIODO'       : string concatenando año y trimestre (ejemplo: "2023 T1")
+        - 'TASA_DESEMPLEO': tasa de desempleo en porcentaje para ese período
+
+    Notas:
+    ------
+    La tasa de desempleo se calcula como:
+        (Desocupados ponderados) / (Población económicamente activa ponderada) * 100
+    donde la población económicamente activa (PEA) incluye ocupados y desocupados.
     """
 
-    if aglomerado is not None:
-        df = df[df["AGLOMERADO"] == aglomerado]
+    df_filtrado = df.copy()
 
-    # Filtrar estado laboral
-    df = df[df["ESTADO"].isin([0, 1, 2, 3])]
+    # filtro por aglomerado si no se seleccionó el nivel país
+    if aglomerado != 0:
+        df_filtrado = df[df["AGLOMERADO"] == aglomerado]
 
-    # Agrupar por año y trimestre
-    tasas = (
-        df.groupby(["ANO4", "TRIMESTRE"])
+    # filtro por ocupados y desocupados
+    df_filtrado = df_filtrado[df_filtrado["ESTADO"].isin([1, 2])]
+
+    # creo columna periodo
+    df_filtrado["PERIODO"] = (
+        df_filtrado["ANO4"].astype(str) + " T" + df_filtrado["TRIMESTRE"].astype(str)
+    )
+
+    agrupado = (
+        df_filtrado.groupby("PERIODO")
         .apply(
-            lambda x: 100
-            * ((x["ESTADO"] == 1) * x["PONDERA"]).sum()
-            / (x["PONDERA"].sum())
+            lambda x: pd.Series(
+                {
+                    "DESOCUPADOS": x[x["ESTADO"] == 2]["PONDERA"].sum(),
+                    "OCUPADOS": x[x["ESTADO"] == 1]["PONDERA"].sum(),
+                }
+            )
         )
-        .reset_index(name="TASA_EMPLEO")
+        .reset_index()
     )
 
-    # Agrego columna para el periodo en formato str
-    tasas["PERIODO"] = (
-        tasas["ANO4"].astype(str) + " T" + tasas["TRIMESTRE"].astype(str)
-    )
+    agrupado["TASA_EMPLEO"] = (
+        agrupado["OCUPADOS"] / (agrupado["OCUPADOS"] + agrupado["DESOCUPADOS"])
+    ) * 100
 
-    tasas = tasas.drop(columns=["ANO4", "TRIMESTRE"])
-
-    return tasas[["PERIODO", "TASA_EMPLEO"]]
+    return agrupado[["PERIODO", "TASA_EMPLEO"]]
 
 
 def color_tasa_desempleo(quien):

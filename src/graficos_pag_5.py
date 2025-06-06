@@ -1,5 +1,5 @@
 import matplotlib.pyplot as plt
-from src.funciones_pag_5 import calcular_tasa_de_desempleo, calcular_tasa_empleo
+from src.funciones_pag_5 import calcular_tasa_de_desempleo, calcular_tasa_de_empleo
 from src.constants import CORDS
 import json
 import folium
@@ -105,38 +105,29 @@ def grafico_tasa_de_desempleo(df, aglomerado):
     return plt
 
 
-def grafico_tasa_empleo(df, aglomerado_cod_nombre, aglomerado=None):
+def grafico_tasa_de_empleo(df, aglomerado):
     """
-    Genera un gráfico de la tasa de empleo por trimestre a lo largo del tiempo para
-    un aglomerado específico o para todo el país si no se especifica.
+    Genera un gráfico de la tasa de desempleo por periodo para un aglomerado específico.
 
     Args:
-        df (pandas.DataFrame): DataFrame que contiene las columnas: 'PERIODO', 'TASA_EMPLEO'.
-        aglomerado_cod_nombre (dict): Diccionario con claves numéricas de aglomerado y
-            valores con sus nombres (cod:nombre).
-        aglomerado (int or None, optional): Código del aglomerado a filtrar. Si es None,
-            se calcula para todo el país.
+        df (pd.DataFrame): DataFrame que contiene los datos de empleo.
+        aglomerado (int): Código del aglomerado para filtrar los datos.
+
     Returns:
-        matplotlib.figure.Figure: Objeto de figura con el gráfico de la tasa de empleo.
+        matplotlib.pyplot: Objeto pyplot configurado con el gráfico listo para mostrar o guardar.
     """
+    df_tasa = calcular_tasa_de_empleo(df, aglomerado)
 
-    df_tasa = calcular_tasa_empleo(df, aglomerado)
-
-    fig, ax = plt.subplots(figsize=(10, 5))
-    ax.plot(df_tasa["PERIODO"], df_tasa["TASA_EMPLEO"], marker="o")
-    ax.set_xlabel("Periodo (Trimestre y Año)")
-    ax.set_ylabel("Tasa de Empleo (%)")
-    ax.set_title(
-        "Evolución de la Tasa de Empleo"
-        + (
-            f" - {aglomerado_cod_nombre[aglomerado]}"
-            if aglomerado
-            else " - Todo el País"
-        )
-    )
-    ax.grid(True)
+    plt.figure(figsize=(12, 6))
+    plt.plot(df_tasa["PERIODO"], df_tasa["TASA_EMPLEO"], marker="o", color="red")
+    plt.title(f"Tasa de Empleo en el Aglomerado {aglomerado}")
+    plt.xlabel("Periodo")
+    plt.ylabel("Tasa de Empleo (%)")
+    plt.xticks(rotation=45)
+    plt.grid()
     plt.tight_layout()
-    return fig
+
+    return plt
 
 
 def mapa_tasas(choice, index, color):
