@@ -69,28 +69,44 @@ def grafico_regimen_de_tenencia(df_tenencia):
     return fig
 
 
-def grafico_tipo_de_viviendas(df_hogares):
+def grafico_tipo_de_viviendas(df):
     """
-    Genera un gráfico de torta que muestra la proporción de tipos de viviendas.
+    Genera un gráfico de torta que muestra la proporción de tipos de vivienda,
+    omitiendo los porcentajes menores a 3%.
 
-    Parameters
-    ----------
-    df_hogares (DataFrame): pandas.DataFrame
-        DataFrame de hogares.
+    Args:
+        df (pd.DataFrame): Con columnas "Tipo de vivienda" y "Porcentaje (%)".
 
-    Returns
-    -------
-    matplotlib.figure.Figure
-        Objeto de matplotlib con el gráfico de torta generado.
+    Returns:
+        Figure: Objeto de Matplotlib con el gráfico final.
     """
 
-    df = tipos_de_vivienda(df_hogares)
+    df = df[df["Porcentaje (%)"] > 3]
 
-    fig, ax = plt.subplots()
-    ax.pie(
+    
+    colores = ["#377eb8", "#ff7f00", "#4daf4a", "#f781bf", "#a65628"]
+
+    fig, ax = plt.subplots(figsize=(8, 6))
+
+    wedges, texts, autotexts = ax.pie(
         df["Porcentaje (%)"],
-        labels=df["Tipo de vivienda"],
-        autopct="%1.1f%%"
+        colors=colores,
+        autopct="%1.1f%%",
+        textprops={"fontsize": 8, "weight": "medium"},
+        startangle=90,
     )
+
     ax.set_title("Distribución de tipos de viviendas")
+
+    ax.legend(
+        wedges,
+        df["Tipo de vivienda"],
+        title="Tipo de vivienda",
+        loc="center left",
+        bbox_to_anchor=(1, 0.5),
+        fontsize=9,
+        title_fontsize=10
+    )
+
+    plt.tight_layout()
     return fig

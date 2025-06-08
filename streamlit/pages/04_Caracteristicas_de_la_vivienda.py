@@ -56,6 +56,7 @@ else:
 
     with tabs[1]:
         st.subheader("Proporción de viviendas según su tipo")
+        st.markdown("Se omiten los tipos de vivienda con porcentaje menor al 3% en el gráfico.")
         df_tipos = tipos_de_vivienda(df_hogares)
         fig = grafico_tipo_de_viviendas(df_tipos)
         st.pyplot(fig)
