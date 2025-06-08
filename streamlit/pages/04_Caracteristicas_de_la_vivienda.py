@@ -56,7 +56,9 @@ else:
 
     with tabs[1]:
         st.subheader("Proporción de viviendas según su tipo")
-        st.markdown("Se omiten los tipos de vivienda con porcentaje menor al 3% en el gráfico.")
+        st.markdown(
+            "Se omiten los tipos de vivienda con porcentaje menor al 3% en el gráfico."
+        )
         df_tipos = tipos_de_vivienda(df_hogares)
         fig = grafico_tipo_de_viviendas(df_tipos)
         st.pyplot(fig)
@@ -121,6 +123,9 @@ else:
     with tabs[6]:
         # porcentaje de viviendas por condicion de habitabilidad
         st.subheader('Porcentaje de viviendas por la condicion de "Habitabilidad"')
+        st.text(
+            "En la siguiente tabla se muestra el porcentaje de viviendas segun su condicion de Habitabilidad por cada Aglomerado, al final de la tabla podra encontrar un boton que permitira descargar dicha tabla en formato CSV."
+        )
         tabla = cond_de_habitabilidad(df_hogares)
         dic_aglomerados = obtener_aglomerados()
         tabla = tabla.reset_index()

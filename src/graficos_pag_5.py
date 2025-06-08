@@ -146,11 +146,26 @@ def mapa_tasas(choice, index, color):
 
     cords = dict_cords[str(index).zfill(2)]["coordenadas"]
 
-    m = folium.Map(location=cords, zoom_start=13)
+    attr = (
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> '
+        'contributors, &copy; <a href="https://cartodb.com/attributions">CartoDB</a>'
+    )
+
+    tiles = "https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/capabaseargenmap@EPSG%3A3857@png/{z}/{x}/{-y}.png"
+    m = folium.Map(
+        location=(-33.457606, -65.346857),
+        control_scale=True,
+        zoom_start=5,
+        name="es",
+        tiles=tiles,
+        attr=attr,
+    )
+
     folium.Marker(
         location=cords,
         popup=choice,
         tooltip="Clic para ver",
         icon=folium.Icon(color=color, icon="info-sign"),
     ).add_to(m)
+
     return m

@@ -108,6 +108,11 @@ else:
 
     with tabs[4]:
         st.subheader("Mapa de tasa de empleo y desempleo")
+        st.text(
+            "Esta seccion marca un punto en el mapa en base a un aglomerado seleccionado y su color va a depender si la tasa seleccionada bajo o disminuyo:\n"
+            "- Al elegir la tasa de empleo se deben ver puntos verdes en los aglomerados cuya tasa de empleo aumentó con el correr del tiempo. Rojo en el caso contrario.\n"
+            "- Al elegir la tasa de desempleo se deben ver puntos rojos en los aglomerados cuya tasa de empleo aumentó con el correr del tiempo. Verde en el caso contrario.\n"
+        )
         aglomerados = obtener_aglomerados()
 
         tipo_tasa = st.radio("Seleccione el tipo de tasa", ["Empleo", "Desempleo"])
