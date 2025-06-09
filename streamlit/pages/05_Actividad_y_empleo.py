@@ -48,7 +48,7 @@ else:
         st.subheader("Personas desocupadas")
         st.write(
             "El siguiente gráfico muestra la cantidad de personas desocupadas" \
-            "según sus estudios alcanzados, para un año y trimestre seleccionado."
+            " según sus estudios alcanzados, para un año y trimestre seleccionado."
         )
         periodos_disponibles = obtener_periodos_disponibles(INDIVIDUAL_FILE)
         st.markdown("Seleccioná un año y trimestre")
@@ -71,7 +71,7 @@ else:
         st.subheader("Tasa de desempleo por aglomerado")
         st.write(
             "El siguiente gráfico muestra la evolución del desempleo (tasa de desempleo)" \
-            "a lo largo del tiempo, para un aglomerado seleccionado o para todo el país."
+            " a lo largo del tiempo, para un aglomerado seleccionado o para todo el país."
         )
         # Obtengo diccionario de aglomerados
         aglomerado_cod_nombre = obtener_aglomerados()
@@ -93,7 +93,7 @@ else:
         st.subheader("Tasa de empleo por aglomerado")
         st.write(
             "El siguiente gráfico muestra la evolución del empleo (tasa de empleo)" \
-            "a lo largo del tiempo, para un aglomerado seleccionado o para todo el país."
+            " a lo largo del tiempo, para un aglomerado seleccionado o para todo el país."
         )
         # Obtengo diccionario de aglomerados
         aglomerado_cod_nombre = obtener_aglomerados()

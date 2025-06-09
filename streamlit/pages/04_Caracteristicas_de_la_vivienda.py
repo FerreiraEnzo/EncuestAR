@@ -69,7 +69,7 @@ else:
 
         st.subheader("Material predominante por aglomerado.")
         st.write("La siguiente tabla muestra el material predominante en los pisos interiores" \
-                "de las viviendas, para cada aglomerado.")
+                " de las viviendas, para cada aglomerado.")
         st.table(df_materiales_aglomerado.reset_index(drop=True))
 
     with tabs[3]:
@@ -78,7 +78,7 @@ else:
             "Proporción de hogares con baño dentro de la vivienda por aglomerado."
         )
         st.write("El siguiente gráfico muestra la proporción de viviendas que disponen" \
-                "de baño dentro del hogar en el año seleccionado.")
+                " de baño dentro del hogar en el año seleccionado.")
         grafico = grafico_hogar_con_baño_en_la_vivienda(df_hogares)
         st.pyplot(grafico)
 
@@ -86,7 +86,7 @@ else:
         # Calculo evolución de régimen de tenencia (inciso 1.4.5)
         st.subheader("Régimen de Tenencia")
         st.write(
-            "El siguiente gráfico muestra la evolución del régimen de tenencia"
+            "El siguiente gráfico muestra la evolución del régimen de tenencia "
             "(propia, alquilada, cedida, etc.) para un aglomerado y año seleccionado."
         )
 
@@ -121,8 +121,9 @@ else:
         # porcentaje de viviendas en villas de emergencia
         st.subheader("Porcentaje de viviendas en villas de emergencia")
         st.write(
-            "El siguiente gráfico muestra la evolución del régimen de tenencia"
-            "(propia, alquilada, cedida, etc.) para un aglomerado y año seleccionado."
+            "La siguiente tabla muestra de manera decreciente la cantidad de viviendas ubicadas en villa" \
+            " de emergencia por aglomerado y el porcentaje con respecto al total, " \
+            "para un año seleccionado."
         )
         aglomerados = obtener_aglomerados()
         tabla = viviendas_en_villa_de_emergencia(df_hogares)
@@ -134,8 +135,8 @@ else:
         st.subheader('Porcentaje de viviendas por la condicion de "Habitabilidad"')
         st.text(
             "La siguiente tabla muestra el porcentaje de viviendas según su condición" \
-            "de Habitabilidad por cada aglomerado. Al finalizar, podrá encontrar un" \
-            "botón que permitirá descargar dicha tabla en formato CSV."
+            " de Habitabilidad por cada aglomerado. Al finalizar, podrá encontrar un" \
+            " botón que permitirá descargar dicha tabla en formato CSV."
         )
         tabla = cond_de_habitabilidad(df_hogares)
         dic_aglomerados = obtener_aglomerados()
