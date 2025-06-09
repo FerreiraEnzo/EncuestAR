@@ -4,7 +4,7 @@ from src.constants import INDIVIDUAL_FILE
 import pandas as pd
 from src.funciones_pag_4 import cuantos_años
 import matplotlib.pyplot as plt
-from src.funciones_pag_6 import contar_por_nivel_educativo
+from src.funciones_pag_6 import contar_por_nivel_educativo, definir_rango_etario, calcular_nivel_educativo_comun_por_rango_etario
 from src.graficos_pag_6 import grafico_nivel_ed
 
 st.title("Educacion")
@@ -30,7 +30,7 @@ else:
     )
 
     with tabs[0]:
-        st.write(
+        st.subheader(
             "En esta seccion se muesta en forma de grafico la cantidad de personas segun su maximo nivel educativo alcanzado en base a un año elegido."
         )
 
@@ -42,3 +42,27 @@ else:
         else:
             conteo = contar_por_nivel_educativo(df_individuos)
         st.pyplot(grafico_nivel_ed(conteo, choice))
+
+    with tabs[1]:
+        st.subheader(
+            "se muestra el nivel educativo mas comun por rango etario"
+        )
+
+        df = pd.read_csv(INDIVIDUAL_FILE, delimiter=";")
+
+        df["RANGO_ETARIO"] = df["CH06"].apply(definir_rango_etario)
+        
+        # filtro las filas con edades menores a 20 años
+        df = df[df["RANGO_ETARIO"].notna()]
+
+        rango = st.multiselect(
+            "Seleccione un rango etario.",
+            ["20-29", "30-39", "40-49", "50-59", "60+"],
+            default=["20-29", "30-39"]
+        )
+
+        df_filtrado = df[df["RANGO_ETARIO"].isin(rango)]
+
+        comun = calcular_nivel_educativo_comun_por_rango_etario(df_filtrado)
+
+        st.table(comun)
