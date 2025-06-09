@@ -47,7 +47,8 @@ else:
     with tabs[0]:
         st.subheader("Personas desocupadas")
         st.write(
-            "Este gráfico muestra la cantidad de personas desocupadas según sus estudios alcanzados, para un año y trimestre seleccionado."
+            "El siguiente gráfico muestra la cantidad de personas desocupadas" \
+            "según sus estudios alcanzados, para un año y trimestre seleccionado."
         )
         periodos_disponibles = obtener_periodos_disponibles(INDIVIDUAL_FILE)
         st.markdown("Seleccioná un año y trimestre")
@@ -67,9 +68,11 @@ else:
         st.pyplot(fig)
 
     with tabs[1]:
-
         st.subheader("Tasa de desempleo por aglomerado")
-
+        st.write(
+            "El siguiente gráfico muestra la evolución del desempleo (tasa de desempleo)" \
+            "a lo largo del tiempo, para un aglomerado seleccionado o para todo el país."
+        )
         # Obtengo diccionario de aglomerados
         aglomerado_cod_nombre = obtener_aglomerados()
         aglomerado_cod_nombre[0] = "nivel pais"
@@ -87,9 +90,11 @@ else:
         st.pyplot(grafico)
 
     with tabs[2]:
-
         st.subheader("Tasa de empleo por aglomerado")
-
+        st.write(
+            "El siguiente gráfico muestra la evolución del empleo (tasa de empleo)" \
+            "a lo largo del tiempo, para un aglomerado seleccionado o para todo el país."
+        )
         # Obtengo diccionario de aglomerados
         aglomerado_cod_nombre = obtener_aglomerados()
         aglomerado_cod_nombre[0] = "nivel pais"
@@ -109,9 +114,9 @@ else:
     with tabs[4]:
         st.subheader("Mapa de tasa de empleo y desempleo")
         st.text(
-            "Esta seccion marca un punto en el mapa en base a un aglomerado seleccionado y su color va a depender si la tasa seleccionada bajo o disminuyo:\n"
-            "- Al elegir la tasa de empleo se deben ver puntos verdes en los aglomerados cuya tasa de empleo aumentó con el correr del tiempo. Rojo en el caso contrario.\n"
-            "- Al elegir la tasa de desempleo se deben ver puntos rojos en los aglomerados cuya tasa de empleo aumentó con el correr del tiempo. Verde en el caso contrario.\n"
+            "Esta sección marca un punto en el mapa en base a un aglomerado seleccionado y su color va a depender si la tasa seleccionada bajó o disminuyó:\n"
+            "- Al elegir la tasa de empleo se deben ver puntos verdes en los aglomerados cuya tasa de empleo aumentó con el correr del tiempo. Rojo en caso contrario.\n"
+            "- Al elegir la tasa de desempleo se deben ver puntos rojos en los aglomerados cuya tasa de empleo aumentó con el correr del tiempo. Verde en caso contrario.\n"
         )
         aglomerados = obtener_aglomerados()
 

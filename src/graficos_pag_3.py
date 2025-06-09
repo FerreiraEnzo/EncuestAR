@@ -1,4 +1,4 @@
-from .funciones_pag_3 import edad_promedio_x_aglomerado, ultimo_periodo, media_ponderada, mediana_ponderada
+from .funciones_pag_3 import edad_promedio_x_aglomerado, ultimo_periodo, media_ponderada, mediana_ponderada, obtener_aglomerados
 from .constants import INDIVIDUAL_FILE
 import matplotlib.pyplot as plt
 import pandas as pd
@@ -19,24 +19,28 @@ def grafico_edad_promedio_x_aglomerado(path):
     año, trimestre = ultimo_periodo(path)
     df = edad_promedio_x_aglomerado(path, año, trimestre)
 
-    # Ordeno por código de aglomerado (de menor a mayor)
-    df = df.sort_values("Aglomerado")
+    # Mapeo de códigos a nombres de aglomerados
+    str_aglomerados = obtener_aglomerados()
+    df["Aglomerado"] = df["Aglomerado"].map(str_aglomerados)
 
-    # Creo figura y ejes
-    figura, ax = plt.subplots(figsize=(12, 6))
+    # Ordenar por edad promedio ascendente
+    df = df.sort_values("Edad Promedio", ascending=True)
 
-    # Eje x: número (str) de aglomerados. Eje Y: Edad promedio
-    ax.bar(
-        df["Aglomerado"].astype(str),
+    # Figura y gráfico
+    figura, ax = plt.subplots(figsize=(10, 12))
+
+    ax.barh(
+        df["Aglomerado"],
         df["Edad Promedio"],
-        color="skyblue",
-        edgecolor="black",
+        color="#23516B",
+        edgecolor="#062133"
     )
 
-    # Personalizo los textos de los ejes y el principal
-    ax.set_xlabel("Código de Aglomerado", fontsize=12)
-    ax.set_ylabel("Edad Promedio", fontsize=12)
+    ax.set_xlabel("Edad Promedio", fontsize=12)
+    ax.set_ylabel("Aglomerado", fontsize=12)
     ax.set_title("Edad Promedio por Aglomerado", fontsize=14, weight="bold")
+    ax.invert_yaxis()
+    plt.tight_layout()
 
     return figura, año, trimestre
 

@@ -22,16 +22,17 @@ else:
 
     tabs = st.tabs(
         [
-            "Maximo nivel educativo alcanzado",
-            "Nivel educativo comun",
+            "Máximo nivel educativo alcanzado",
+            "Nivel educativo común",
             "Top 5 aglomerados con estudios univ/sup",
             "Capaces e incapaces de leer y escribir",
         ]
     )
 
     with tabs[0]:
-        st.subheader(
-            "En esta seccion se muesta en forma de grafico la cantidad de personas segun su maximo nivel educativo alcanzado en base a un año elegido."
+        st.subheader("Cantidad de personas según nivel educativo alcanzado.")
+        st.write("En el siguiente gráfico se muestra la cantidad de personas" \
+        "según su máximo nivel educativo alcanzado en base a un año elegido."
         )
 
         choice = st.selectbox("Seleccione un año.", cuantos_años(df_individuos))
@@ -44,8 +45,9 @@ else:
         st.pyplot(grafico_nivel_ed(conteo, choice))
 
     with tabs[1]:
-        st.subheader(
-            "se muestra el nivel educativo mas comun por rango etario"
+        st.subheader("Nivel educacional alcanzado más común por rango etario.")
+        st.write("En el siguiente gráfico se muestra el nivel educativo más común en base" \
+        "a un rango etario (o varios) seleccionado/s."
         )
 
         df = pd.read_csv(INDIVIDUAL_FILE, delimiter=";")

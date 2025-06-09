@@ -28,7 +28,7 @@ st.divider()
 
 if not evaluar(HOGAR_FILE):
     st.warning(
-        "Los datos no estan bien cargados, porfavor asegurese de que todo esta en orden e intentelo nuevamente."
+        "Los datos no estan bien cargados, por favor asegúrese de que todo está en orden e intentelo nuevamente."
     )
 
 else:
@@ -56,8 +56,8 @@ else:
 
     with tabs[1]:
         st.subheader("Proporción de viviendas según su tipo")
-        st.markdown(
-            "Se omiten los tipos de vivienda con porcentaje menor al 3% en el gráfico."
+        st.write("El siguiente gráfico muestra la proporción de viviendas según su tipo." \
+                "Se omiten los tipos de vivienda con porcentaje menor al 3%."
         )
         df_tipos = tipos_de_vivienda(df_hogares)
         fig = grafico_tipo_de_viviendas(df_tipos)
@@ -67,14 +67,18 @@ else:
         # Calculo material predominante de los pisos por aglomerado (inciso 1.4.3)
         df_materiales_aglomerado = material_predominante_pisos(df_hogares)
 
-        st.subheader("Material predominante en pisos interiores por aglomerado")
+        st.subheader("Material predominante por aglomerado.")
+        st.write("La siguiente tabla muestra el material predominante en los pisos interiores" \
+                "de las viviendas, para cada aglomerado.")
         st.table(df_materiales_aglomerado.reset_index(drop=True))
 
     with tabs[3]:
         # calculo de baño en el hogar (inciso 1.4.4)
         st.subheader(
-            "Proporción de hogares con baño dentro de la vivienda por aglomerado"
+            "Proporción de hogares con baño dentro de la vivienda por aglomerado."
         )
+        st.write("El siguiente gráfico muestra la proporción de viviendas que disponen" \
+                "de baño dentro del hogar en el año seleccionado.")
         grafico = grafico_hogar_con_baño_en_la_vivienda(df_hogares)
         st.pyplot(grafico)
 
@@ -82,7 +86,8 @@ else:
         # Calculo evolución de régimen de tenencia (inciso 1.4.5)
         st.subheader("Régimen de Tenencia")
         st.write(
-            "Este gráfico muestra la evolución del régimen de tenencia (propia, alquilada, cedida, etc.) para un aglomerado y año seleccionado."
+            "El siguiente gráfico muestra la evolución del régimen de tenencia"
+            "(propia, alquilada, cedida, etc.) para un aglomerado y año seleccionado."
         )
 
         # SELECTOR DE AGLOMERADOS
@@ -115,6 +120,10 @@ else:
     with tabs[5]:
         # porcentaje de viviendas en villas de emergencia
         st.subheader("Porcentaje de viviendas en villas de emergencia")
+        st.write(
+            "El siguiente gráfico muestra la evolución del régimen de tenencia"
+            "(propia, alquilada, cedida, etc.) para un aglomerado y año seleccionado."
+        )
         aglomerados = obtener_aglomerados()
         tabla = viviendas_en_villa_de_emergencia(df_hogares)
         tabla["AGLOMERADO"] = tabla["AGLOMERADO"].map(aglomerados)
@@ -124,7 +133,9 @@ else:
         # porcentaje de viviendas por condicion de habitabilidad
         st.subheader('Porcentaje de viviendas por la condicion de "Habitabilidad"')
         st.text(
-            "En la siguiente tabla se muestra el porcentaje de viviendas segun su condicion de Habitabilidad por cada Aglomerado, al final de la tabla podra encontrar un boton que permitira descargar dicha tabla en formato CSV."
+            "La siguiente tabla muestra el porcentaje de viviendas según su condición" \
+            "de Habitabilidad por cada aglomerado. Al finalizar, podrá encontrar un" \
+            "botón que permitirá descargar dicha tabla en formato CSV."
         )
         tabla = cond_de_habitabilidad(df_hogares)
         dic_aglomerados = obtener_aglomerados()

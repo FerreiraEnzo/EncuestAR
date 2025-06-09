@@ -23,54 +23,25 @@ st.divider()
 
 if not evaluar(INDIVIDUAL_FILE):
     st.warning(
-        "Los datos no estan bien cargados, porfavor asegurese de que todo esta en orden e intentelo nuevamente."
+        "Los datos no están bien cargados, por favor asegúrese de que todo está en orden e intentelo nuevamente."
     )
 
 else:
 
     tabs = st.tabs(
         [
-            "Edad promedio por aglomerado",
-            "Edad media y mediana",
             "Distribución de la población",
+            "Edad promedio por aglomerado",  
             "Dependencia Demográfica",
+            "Edad media y mediana"
         ]
     )
 
     with tabs[0]:
-        # Cargar el gráfico de promedio de edad por aglomerado (inciso 1.3.2)
-        st.markdown("### Edad promedio por aglomerado")
-        st.markdown(
-            f"El siguiente gráfico muestra los 32 aglomerados de Argentina, "
-            f"junto con la edad promedio para un período determinado."
-        )
-
-        grafico_edad, año, trimestre = grafico_edad_promedio_x_aglomerado(
-            INDIVIDUAL_FILE
-        )
-        st.markdown(f"Período: {trimestre}° trimestre de {año}")
-        st.pyplot(grafico_edad)
-        st.write("Referencia de códigos de aglomerado: ")
-        aglomerados = obtener_aglomerados()
-        df_aglomerados = pd.DataFrame(
-            aglomerados.items(), columns=["Código", "Aglomerado"]
-        )
-        st.table(df_aglomerados)
-
-    with tabs[1]:
-        # Cargar el gráfico de edad media y mediana
-        st.subheader("Edad media y mediana")
-        st.write(
-            "Este gráfico muestra la edad media y la mediana de los individuos por periodo (año - trimestre)."
-        )
-        grafico = grafico_mediana_y_media_edad(INDIVIDUAL_FILE)
-        st.pyplot(grafico, clear_figure=True)
-
-    with tabs[2]:
-        # Grafico de la distribucion de la poblacion
+        # Gráfico de la distribución de la población
         st.subheader("Distribución de la población")
         st.write(
-            "Este grafico muestra la distribucion de la poblacion por grupos de edad y sexo"
+            "El siguiente gráfico muestra la distribución de la población por grupos de edad y sexo."
         )
         anio_trimestres_dict = obtener_periodos_disponibles(INDIVIDUAL_FILE)
 
@@ -83,10 +54,25 @@ else:
             figura = grafico_distribucion_poblacion(INDIVIDUAL_FILE, anio, trimestre)
             st.pyplot(figura)
 
-    with tabs[3]:
+    with tabs[1]:
+        # Cargar el gráfico de promedio de edad por aglomerado (inciso 1.3.2)
+        st.markdown("### Edad promedio por aglomerado")
+        st.markdown(
+            f"El siguiente gráfico muestra los 32 aglomerados de Argentina, "
+            f"junto con la edad promedio para un período determinado."
+        )
+
+        grafico_edad, año, trimestre = grafico_edad_promedio_x_aglomerado(
+            INDIVIDUAL_FILE
+        )
+        st.markdown(f"Período: {trimestre}° trimestre de {año}")
+        st.pyplot(grafico_edad)
+
+
+    with tabs[2]:
         st.subheader("Dependencia Demográfica")
         st.write(
-            "Este grafico muestra la dependencia demográfica y su evolución del aglomerado elegido"
+            "El siguiente gráfico muestra la dependencia demográfica y su evolución del aglomerado elegido."
         )
 
         # Obtengo diccionario de aglomerados
@@ -107,3 +93,13 @@ else:
         # Grafico y muestro el resultado
         fig = graficar_dependencia_demografica(resultado)
         st.pyplot(fig)
+       
+    with tabs[3]:
+         # Cargar el gráfico de edad media y mediana
+        st.subheader("Edad media y mediana")
+        st.write(
+            "El siguiente gráfico muestra la edad media y la mediana de los individuos por periodo (año - trimestre)."
+        )
+        grafico = grafico_mediana_y_media_edad(INDIVIDUAL_FILE)
+        st.pyplot(grafico, clear_figure=True)
+
