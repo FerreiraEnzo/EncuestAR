@@ -59,3 +59,6 @@ PAGES_DIRECTORY = DATA_PATH / "streamlit" / "pages"
 
 # path del .json de coordenadas
 CORDS = DATA_PATH / "aglomerados_coordenadas.json"
+
+# path del .csv de valores de canasta
+CANASTA_FILE = DATA_PATH / "valores-canasta-basica-alimentos-canasta-basica-total-mensual-2016.csv"
