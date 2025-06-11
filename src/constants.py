@@ -62,3 +62,6 @@ CORDS = DATA_PATH / "aglomerados_coordenadas.json"
 
 # path del .csv de valores de canasta
 CANASTA_FILE = DATA_PATH / "valores-canasta-basica-alimentos-canasta-basica-total-mensual-2016.csv"
+
+# path de la configuracion de rutas
+CONFIG_FILE = DATA_PATH / "config.json"

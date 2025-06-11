@@ -5,8 +5,11 @@ from .verificador import evaluar
 from .armador_columnas import armar_columnas_ind, armar_columnas_hog
 
 
-def consistencia_de_datos():
+def consistencia_de_datos(PATH):
     """Comprueba que haya un par de datos de individuos y hogar por cada trimestre descargado
+
+    Args:
+        PATH(str): path donde va a comprobar la consistencia de datos.
 
     Returns:
         tuple: POSICIONES----> 0: devuelve T o F si los archivos son consistentes.
@@ -20,13 +23,13 @@ def consistencia_de_datos():
     individual = set(
         map(
             lambda x: x.replace(".txt", "").split("_")[-1],
-            diferenciarArch(FILE_DIRECTORY, "usu_individual"),
+            diferenciarArch(PATH, "usu_individual"),
         )
     )
     hogares = set(
         map(
             lambda x: x.replace(".txt", "").split("_")[-1],
-            diferenciarArch(FILE_DIRECTORY, "usu_hogar"),
+            diferenciarArch(PATH, "usu_hogar"),
         )
     )
     # si los 2 conjuntos son iguales entonces se confirma la consistencia de datos
@@ -59,13 +62,13 @@ def desde_hasta(trimestres):
     return None, None
 
 
-def carga_de_datos():
+def carga_de_datos(PATH_FILE):
     """Realiza la carga de datos a partir de los datasets de la carpeta files."""
-    hogar = diferenciarArch(FILE_DIRECTORY, "usu_hogar")
-    UnirArchivos(hogar, HOGAR_FILE)
+    hogar = diferenciarArch(PATH_FILE, "usu_hogar")
+    UnirArchivos(hogar, PATH_FILE, HOGAR_FILE)
     if evaluar(HOGAR_FILE):
         armar_columnas_hog()
-    individual = diferenciarArch(FILE_DIRECTORY, "usu_individual")
-    UnirArchivos(individual, INDIVIDUAL_FILE)
+    individual = diferenciarArch(PATH_FILE, "usu_individual")
+    UnirArchivos(individual, PATH_FILE, INDIVIDUAL_FILE)
     if evaluar(INDIVIDUAL_FILE):
         armar_columnas_ind()

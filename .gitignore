@@ -173,8 +173,5 @@ cython_debug/
 # PyPI configuration file
 .pypirc
 
-#ignorar los csv
-*.csv
-
 #ignorar los txt dentro de files
 files/*.txt
