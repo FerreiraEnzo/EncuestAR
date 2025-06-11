@@ -1,16 +1,21 @@
 import streamlit as st
+import pandas as pd
 from src.verificador import evaluar
 from src.constants import INDIVIDUAL_FILE
-import pandas as pd
 from src.funciones_pag_4 import cuantos_años
 import matplotlib.pyplot as plt
-from src.funciones_pag_6 import contar_por_nivel_educativo, definir_rango_etario, calcular_nivel_educativo_comun_por_rango_etario
+from src.funciones_pag_6 import (
+    contar_por_nivel_educativo,
+    definir_rango_etario,
+    calcular_nivel_educativo_comun_por_rango_etario,
+    generar_ranking_dataframe
+)
 from src.graficos_pag_6 import grafico_nivel_ed
 
-st.title("Educacion")
+st.title("Educación")
 st.divider()
 st.markdown(
-    "*En esta sección se visualizará información relacionada al nivel de educación alcanzado por la población argentina según la EPH.*"
+    "*En ésta sección se visualizará información relacionada al nivel de educación alcanzado por la población argentina según la EPH.*"
 )
 
 if not evaluar(INDIVIDUAL_FILE):
@@ -25,14 +30,14 @@ else:
             "Máximo nivel educativo alcanzado",
             "Nivel educativo común",
             "Top 5 aglomerados con estudios univ/sup",
-            "Capaces e incapaces de leer y escribir",
+            "Capaces e incapaces de leer y escribir"
         ]
     )
 
     with tabs[0]:
         st.subheader("Cantidad de personas según nivel educativo alcanzado.")
         st.write("En el siguiente gráfico se muestra la cantidad de personas" \
-        "según su máximo nivel educativo alcanzado en base a un año elegido."
+        " según su máximo nivel educativo alcanzado en base a un año elegido."
         )
 
         choice = st.selectbox("Seleccione un año.", cuantos_años(df_individuos))
@@ -47,7 +52,7 @@ else:
     with tabs[1]:
         st.subheader("Nivel educacional alcanzado más común por rango etario.")
         st.write("En el siguiente gráfico se muestra el nivel educativo más común en base" \
-        "a un rango etario (o varios) seleccionado/s."
+        " a un rango etario (o varios) seleccionado/s."
         )
 
         df = pd.read_csv(INDIVIDUAL_FILE, delimiter=";")
@@ -68,3 +73,25 @@ else:
         comun = calcular_nivel_educativo_comun_por_rango_etario(df_filtrado)
 
         st.table(comun)
+    
+    with tabs[2]:
+        st.subheader("Ranking de 5 aglomerados.")
+        st.write("En el siguiente gráfico se presenta el ranking de los 5 aglomerados con mayor" \
+        " porcentaje de hogares que cuentan con dos o más personas con estudios universitarios" \
+        " o superiores completos. La información fue calculada a partir del par de archivos más" \
+        " recientes disponibles."
+        )
+        st.write("Podés visualizar la tabla directamente en esta página o descargarla en formato CSV.")
+        df_ranking, periodo = generar_ranking_dataframe()
+        
+        with st.expander("Ver datos en tabla"):
+            st.dataframe(df_ranking, use_container_width=True)
+
+        st.write("Nota: Datos calculados para el último período: Año ", periodo[0], ", trimestre ", periodo[1])
+        
+        st.download_button(
+            label="📥 Descargar Ranking",
+            data= df_ranking.to_csv(index=False).encode("utf-8"),
+            file_name= "ranking_aglomerados.csv",
+            mime= "text/csv"
+        )

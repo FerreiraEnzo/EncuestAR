@@ -72,7 +72,7 @@ else:
     with tabs[2]:
         st.subheader("Dependencia Demográfica")
         st.write(
-            "El siguiente gráfico muestra la dependencia demográfica y su evolución del aglomerado elegido."
+            "El siguiente gráfico muestra la dependencia demográfica y su evolución, para un aglomerado elegido."
         )
 
         # Obtengo diccionario de aglomerados

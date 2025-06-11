@@ -1,3 +1,7 @@
+import pandas as pd
+from src.procesamientos import procesar4
+from .funciones_pag_3 import obtener_aglomerados
+
 def contar_por_nivel_educativo(df_filtrado):
     """Crea una serie con los valores unicos del nivel y cuantas personas lo alcanzaron.
 
@@ -99,3 +103,25 @@ def calcular_nivel_educativo_comun_por_rango_etario(df):
 
     comun["NIVEL_ED"] = comun["NIVEL_ED"].map(obtener_nivel_educ)
     return comun
+
+def generar_ranking_dataframe():
+    """
+    Ejecuta la función procesar4 (inciso 4 de la sección B del TI parte 1),
+    convierte el resultado (ranking) en DataFrame y mapea nombres de aglomerado.
+
+    Returns:
+        pd.DataFrame: columnas ['Aglomerado', 'Porcentaje']
+    """
+    ranking, periodo = procesar4()
+    if not ranking:
+        return None
+    
+    # Convierto el ranking en un dataframe
+    df = pd.DataFrame(ranking, columns=["Aglomerado", "Porcentaje"])
+
+    # Mapeo de aglomerados con sus nombres
+    nombres_aglo = obtener_aglomerados()
+    df["Aglomerado"] = df["Aglomerado"].map(nombres_aglo)
+    df["Porcentaje"] = df["Porcentaje"].round(2)
+
+    return df, periodo

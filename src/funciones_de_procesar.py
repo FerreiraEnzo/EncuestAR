@@ -1,5 +1,5 @@
 import csv
-from constants import (
+from .constants import (
     CODUSU,
     NRO_HOGAR,
     AGLOMERADO_INDIVIDUO,
@@ -139,6 +139,9 @@ def calcular_ranking(hogares_validos_por_aglo, total_hogares):
     Args:
         hogares_validos_por_aglo: Diccionario que almacena la cantidad de hogares válidos por aglomerado.
         total_hogares: Diccionario que almacena la cantidad de hogares en total de cada aglomerado.
+
+    Returns:
+        ranking (tuple): Tupla con los 5 aglomerados y sus porcentajes, ordenado de mayor a menor.
     """
     porcentajes = {}
 
@@ -150,14 +153,7 @@ def calcular_ranking(hogares_validos_por_aglo, total_hogares):
 
     # Tomo el diccionario de porcentajes como una lista de tuplas, y lo ordeno de mayor a menor. Me quedo con los primeros 5
     ranking = sorted(porcentajes.items(), key=lambda x: x[1], reverse=True)[:5]
-
-    print(
-        "\nRanking 5 aglomerados con mayor porcentaje de hogares con al menos dos ocupantes con estudios superiores completos:"
-    )
-    for pos, elem in enumerate(ranking, start=1):
-        aglomerado = elem[0]
-        porcentaje = elem[1]
-        print(f"{pos}. Aglomerado {aglomerado}: {porcentaje:.2f}%")
+    return ranking
 
 
 # procesar 12

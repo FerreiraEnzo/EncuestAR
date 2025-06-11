@@ -1,5 +1,5 @@
 import csv
-from constants import (
+from .constants import (
     CH12,
     AGLOMERADO_HOGAR,
     AGLOMERADO_INDIVIDUO,
@@ -32,7 +32,7 @@ from constants import (
     MATERIAL_TECHUMBRE,
 )
 
-from funciones_de_procesar import (
+from .funciones_de_procesar import (
     obtener_periodo_reciente,
     contar_personas_nivel6,
     contar_hogares_por_aglomerado,
@@ -150,6 +150,10 @@ def procesar4():
     """
     Procesa los archivos de hogares e individuos para generar un ranking de los 5 aglomerados
     con mayor porcentaje de hogares con dos o más personas con estudios universitarios completos.
+    
+    Returns:
+        rank: Lista de tuplas con los 5 aglomerados con mayor porcentaje.
+        periodo_hogar: Lista de tuplas que contiene el período más reciente (año, trimestre)
     """
     periodo_indiv = obtener_periodo_reciente(INDIVIDUAL_FILE)
     periodo_hogar = obtener_periodo_reciente(HOGAR_FILE)
@@ -167,7 +171,7 @@ def procesar4():
             HOGAR_FILE, periodo_hogar, hogares_validos
         )
         rank = calcular_ranking(hogares_validos_por_aglo, total_hogares)
-        return rank
+        return rank, periodo_hogar
     else:
         print(
             "No se pudo obtener el período más reciente de alguno de los dos archivos."

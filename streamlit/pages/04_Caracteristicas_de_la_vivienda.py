@@ -44,9 +44,9 @@ else:
             "Tipos de viviendas",
             "Material de pisos",
             "Baño en el hogar",
-            "Regimen de tenencia",
-            "Villas de emergencia",
-            "Condicion de habitabilidad",
+            "Régimen de tenencia",
+            "Villas de Emergencia",
+            "Condición de Habitabilidad",
         ]
     )
     with tabs[0]:
@@ -57,7 +57,7 @@ else:
     with tabs[1]:
         st.subheader("Proporción de viviendas según su tipo")
         st.write("El siguiente gráfico muestra la proporción de viviendas según su tipo." \
-                "Se omiten los tipos de vivienda con porcentaje menor al 3%."
+                " Se omiten los tipos de vivienda con porcentaje menor al 3%."
         )
         df_tipos = tipos_de_vivienda(df_hogares)
         fig = grafico_tipo_de_viviendas(df_tipos)
