@@ -13,12 +13,14 @@ from src.funciones_pag_5 import (
     color_tasa_empleo,
     calcular_tasa_de_empleo,
     calcular_tasa_de_desempleo,
+    calcular_empleo_por_tipo
 )
 from src.graficos_pag_5 import (
     grafico_tasa_de_desempleo,
     grafico_desocupados_por_nivel,
     grafico_tasa_de_empleo,
     mapa_tasas,
+    graficar_tabla_ocupacion
 )
 import folium
 from streamlit_folium import st_folium
@@ -110,6 +112,20 @@ else:
 
         grafico = grafico_tasa_de_empleo(df, cod_aglomerado)
         st.pyplot(grafico)
+
+    with tabs[3]:
+        st.subheader("Personas ocupadas y su tipo de ocupación por aglomerado")
+        st.write(
+            "El siguiente cuadro muestra el total de personas ocupadas, y el porcentaje de personas " \
+            "con empleo estatal, privado y otro, según aglomerado."
+        )
+
+        df_resultado = calcular_empleo_por_tipo(df)
+        tabla = graficar_tabla_ocupacion(df_resultado)  
+
+        columnas = ["Aglomerado", "Total_ocupados", "Empleo_estatal", "Empleo_privado", "Otro_tipo"]
+        st.table(tabla[columnas])
+    
 
     with tabs[4]:
         st.subheader("Mapa de tasa de empleo y desempleo")

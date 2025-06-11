@@ -1,5 +1,6 @@
 import matplotlib.pyplot as plt
 from src.funciones_pag_5 import calcular_tasa_de_desempleo, calcular_tasa_de_empleo
+from src.funciones_pag_3 import obtener_aglomerados
 from src.constants import CORDS
 import json
 import folium
@@ -169,3 +170,21 @@ def mapa_tasas(choice, index, color):
     ).add_to(m)
 
     return m
+
+def graficar_tabla_ocupacion(df_ocupacion):
+    """
+    Genera una tabla con el total de personas ocupadas y
+    porcentajes de empleo estatal, privado y otro tipo por aglomerado.
+    """
+
+    aglomerados = obtener_aglomerados()
+
+    # Mapear código a nombre
+    df_ocupacion["Aglomerado"] = df_ocupacion["AGLOMERADO"].map(aglomerados)
+
+    # Reordenar columnas para que el nombre quede primero
+    df_final = df_ocupacion[
+        ["Aglomerado", "Total_ocupados", "Empleo_estatal", "Empleo_privado", "Otro_tipo"]
+    ]
+
+    return df_final

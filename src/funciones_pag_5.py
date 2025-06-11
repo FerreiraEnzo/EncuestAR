@@ -218,3 +218,36 @@ def color_tasa_empleo(quien):
         return "green"
     else:
         return "red"
+
+def calcular_empleo_por_tipo(df):
+    """
+    Calcula para cada aglomerado el total de ocupados y el porcentaje
+    de empleo estatal, privado y de otro tipo.
+
+    Args:
+        df (pd.DataFrame): DataFrame con datos individuales.
+
+    Retorna:
+        pd.DataFrame con columnas:
+            - AGLOMERADO
+            - Total_ocupados
+            - Empleo_estatal
+            - Empleo_privado
+            - Otro_tipo
+    """
+
+    df_ocupados = df[df["ESTADO"] == 1]
+
+    total_ocupados = df_ocupados.groupby("AGLOMERADO")["PONDERA"].sum()
+    estatal = df_ocupados[df_ocupados["PP04A"] == 1].groupby("AGLOMERADO")["PONDERA"].sum()
+    privado = df_ocupados[df_ocupados["PP04A"] == 2].groupby("AGLOMERADO")["PONDERA"].sum()
+    otro = df_ocupados[df_ocupados["PP04A"] == 3].groupby("AGLOMERADO")["PONDERA"].sum()
+
+    df_final = pd.DataFrame({
+        "Total_ocupados": total_ocupados,
+        "Empleo_estatal": estatal / total_ocupados * 100,
+        "Empleo_privado": privado / total_ocupados * 100,
+        "Otro_tipo": otro / total_ocupados * 100,
+    }).reset_index()
+
+    return df_final
