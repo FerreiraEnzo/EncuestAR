@@ -8,8 +8,8 @@ import folium
 
 def grafico_desocupados_por_nivel(df_resultado, año, trimestre):
     """
-    Genera un gráfico de torta (pie chart) que visualiza la distribución
-    de personas desocupadas según su nivel educativo alcanzado.
+    Genera un gráfico de barras que muestra la cantidad de personas desocupadas
+    según su nivel educativo alcanzado.
 
     Args:
         df_resultado (pd.DataFrame): DataFrame con columnas 'NIVEL_ED' y 'Cantidad de personas',
@@ -17,25 +17,24 @@ def grafico_desocupados_por_nivel(df_resultado, año, trimestre):
         trimestre (int): Trimestre correspondiente a los datos visualizados.
 
     Returns:
-        Fig (Mathplotlib.figure): Objeto que representa el gráfico de torta generado.
+        Fig (Mathplotlib.figure): Objeto que representa el gráfico generado.
     """
 
+    # Mapeo de códigos a nombres de nivel educativo
     niveles_ed = {
         1: "Primario incompleto",
         2: "Primario completo",
         3: "Secundario incompleto",
         4: "Secundario completo",
-        5: "Superior Universitario incompleto",
-        6: "Superior Universitario completo",
+        5: "Superior universitario incompleto",
+        6: "Superior universitario completo",
         7: "Sin instrucción",
         9: "Ns/Nr",
     }
-    df_resultado["Nivel educativo"] = df_resultado["NIVEL_ED"].map(niveles_ed)
 
-    # Ordeno columnas
+    df_resultado["Nivel educativo"] = df_resultado["NIVEL_ED"].map(niveles_ed)
     df_resultado = df_resultado[["Nivel educativo", "Cantidad de personas"]]
 
-    # Colores personalizados (uno por categoría)
     colores = [
         "#93748A",  # Primario incompleto
         "#77BA99",  # Primario completo
@@ -47,29 +46,27 @@ def grafico_desocupados_por_nivel(df_resultado, año, trimestre):
         "#E0D68A",  # Ns/Nr
     ]
 
-    fig, ax = plt.subplots(figsize=(8, 6))
+    fig, ax = plt.subplots(figsize=(10, 6))
 
-    total = df_resultado["Cantidad de personas"].sum()
+    # Ordeno los datos por cantidad descendente
+    df_resultado = df_resultado.sort_values("Cantidad de personas", ascending=True)
 
-    wedges, texts, autotexts = ax.pie(
-        df_resultado["Cantidad de personas"],
-        colors=colores,
-        # Pongo condición de que si el valor es menor al 2% no se visualice la etiqueta
-        autopct=lambda p: f"{p:.1f}%\n({int(p * total / 100):,})" if p > 2 else "",
-        textprops={"fontsize": 8, "weight": "medium"},
-        startangle=90,
-    )
-
-    # Referencia con colores y etiquetas
-    ax.legend(
-        wedges,
+    barras = ax.barh(
         df_resultado["Nivel educativo"],
-        title="Nivel educativo",
-        loc="center left",
-        bbox_to_anchor=(1, 0.5),
-        fontsize=9,
-        title_fontsize=10,
+        df_resultado["Cantidad de personas"],
+        color=colores[:len(df_resultado)]
     )
+
+    for barra in barras:
+        width = barra.get_width()
+        ax.text(
+            width + max(df_resultado["Cantidad de personas"]) * 0.01,
+            barra.get_y() + barra.get_height() / 2,
+            f"{int(width):,}",
+            va='center',
+            fontsize=9,
+            weight="bold"
+        )
 
     ax.set_title(
         f"Personas desocupadas según nivel educativo:\nAño {año} - Trimestre {trimestre}",
@@ -77,9 +74,10 @@ def grafico_desocupados_por_nivel(df_resultado, año, trimestre):
         weight="bold",
     )
 
+    ax.set_xlabel("Cantidad de personas")
+    ax.set_ylabel("Nivel educativo")
     plt.tight_layout()
     return fig
-
 
 def grafico_tasa_de_desempleo(df, aglomerado):
     """
