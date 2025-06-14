@@ -48,16 +48,10 @@ Este proyecto consiste en el **análisis**, **limpieza** y **consulta** de una b
   ```
 
 * En caso de que la pagina no funcione correctamente con este comando:
-  streamlit run streamlit/Inicio.py
-* Deberia hacerlo con este:
-  py -m streamlit run streamlit/Inicio.py
+  **streamlit run streamlit/Inicio.py**
+* Debería hacerlo con este:
+  **py -m streamlit run streamlit/Inicio.py**
   > ❗ Esto es necesario para que la aplicación funcione correctamente en Streamlit, debido a cómo maneja los módulos y rutas.
-
-  en caso de que la pagina no funcione correctamente con este comando:
-    streamlit run streamlit/Inicio.py 
-  deberia hacerlo con este:
-    py -m streamlit run streamlit/Inicio.py
-
 
 ---
 
@@ -113,11 +107,43 @@ Se utilizaron cinco columnas clave, cuyos valores son 1, 2 (y en algunos casos 3
   - `IV8 = 2`
 
 ---
+## Algunas aclaraciones - Parte 2
+
+### Configuración inicial: Ruta de los datos
+Para que la aplicación funcione correctamente, es necesario **indicar la ubicación (path)** donde se encuentran los archivos de la EPH. Esta configuración se realiza desde la sección **"Carga de datos"** en el menú lateral izquierdo.
+
+> 🗂️ **Archivos requeridos:**  
+> Asegurate de que en la carpeta seleccionada se encuentren los siguientes archivos en formato `.txt`, descargados desde la [Encuesta Permanente de Hogares (EPH)](https://www.indec.gob.ar/indec/web/Nivel4-Tema-4-31-84).  
+> Los nombres deben seguir el formato:
+>
+> - `usu_hogar_TXXX.txt`
+> - `usu_individual_TXXX.txt`
+>
+> Donde `TXXX` representa el trimestre y año (por ejemplo: `T223` es el segundo trimestre de 2023).
+
+### ¿Dónde configurar la ruta?
+Al final del menú lateral izquierdo, encontrarás la sección **"Configuración"**, donde deberás ingresar la **ruta de la carpeta local** que contiene los archivos `.txt`.  
+Por ejemplo: 
+
+  ```
+  C:\Users\Nombre\project\files
+  ```
+
+Una vez ingresada, presioná el botón **"Guardar ruta"**.
+
+### ⚠️ Validación de ruta
+Si se ingresa una ruta inválida o no se encuentran los archivos requeridos, la aplicación mostrará el siguiente mensaje:
+> **Seleccione una ruta correcta.**
+
+---
 
 ## 🛠️ Herramientas utilizadas
 
 - **Python >= 3.9** (desarrollado con Python 3.12.9)
-- **Jupyter Notebook**
-- **Streamlit**
+- **Jupyter Notebook**  – para pruebas en la parte 1
+- **Pandas**  - para manipulación y análisis de datos
+- **Folium**  - para visualización de mapas
+- **Matplotlib**  - para gráficos estadísticos
+- **Streamlit** - para desarrollo de la aplicación web interactiva
 
 ---
