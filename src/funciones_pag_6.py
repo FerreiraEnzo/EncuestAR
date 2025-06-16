@@ -125,3 +125,51 @@ def generar_ranking_dataframe():
     df["Porcentaje"] = df["Porcentaje"].round(2)
 
     return df, periodo
+
+def calcular_alfabetismo(df):
+    """
+    Esta funcion calcula el porcentaje de personas mayores a 6 años capaces e incapaces de leer y escribir
+        para cada año disponible.
+
+    Parámetros:
+    -----------
+    df : pandas.DataFrame
+        DataFrame que debe contener las columnas:
+        - 'CH06' (edad)
+        - 'CH09' (sabe leer o escribir: 1=sí, 2=no)
+        - 'ANO4' (año)
+        - 'PONDERA' (ponderador)
+
+    Retorna:
+    --------
+    pandas.DataFrame
+        DataFrame con columnas: ['AÑO', '% Capaces', '% Incapaces']
+    """
+
+    # Filtro el DataFrame 
+    df_filtrado = df[df['CH06'] > 6]
+
+    resultados = []  
+
+    # Agrupo por año  
+    for año, datos_del_año in df_filtrado.groupby("ANO4"):
+
+        total_ponderado = datos_del_año['PONDERA'].sum()
+        capaces = datos_del_año[datos_del_año['CH09'] == 1]['PONDERA'].sum()
+        incapaces = datos_del_año[datos_del_año['CH09'] == 2]['PONDERA'].sum()
+ 
+       
+        pct_capaces = (capaces / total_ponderado) * 100
+        pct_incapaces = (incapaces / total_ponderado) * 100
+
+        # Guardo el resultado de este año en la lista
+        resultados.append({
+            "AÑO": año,
+            "% Capaces": pct_capaces,
+            "% Incapaces": pct_incapaces
+        })
+
+    # Convierto la lista de resultados en un DataFrame ordenado por año
+    resultados_df = pd.DataFrame(resultados).sort_values("AÑO").reset_index(drop=True)
+
+    return resultados_df

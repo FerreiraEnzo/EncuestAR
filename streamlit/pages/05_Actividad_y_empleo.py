@@ -116,7 +116,7 @@ else:
     with tabs[3]:
         st.subheader("Personas ocupadas y su tipo de ocupación por aglomerado")
         st.write(
-            "El siguiente cuadro muestra el total de personas ocupadas, y el porcentaje de personas " \
+            "La siguiente tabla muestra el total de personas ocupadas, y el porcentaje de personas " \
             "con empleo estatal, privado y otro, según aglomerado."
         )
 

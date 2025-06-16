@@ -8,7 +8,8 @@ from src.funciones_pag_6 import (
     contar_por_nivel_educativo,
     definir_rango_etario,
     calcular_nivel_educativo_comun_por_rango_etario,
-    generar_ranking_dataframe
+    generar_ranking_dataframe,
+    calcular_alfabetismo
 )
 from src.graficos_pag_6 import grafico_nivel_ed
 
@@ -95,3 +96,10 @@ else:
             file_name= "ranking_aglomerados.csv",
             mime= "text/csv"
         )
+
+    with tabs[3]:
+        st.subheader("Porcentaje de personas capaces e incapaces de leer y escribir.")
+        st.write("En la siguiente tabla se muestra, año tras año, el porcentaje de personas mayores a 6 años que pueden o no leer y escribir.")
+
+        resultado = calcular_alfabetismo(df_individuos)
+        st.table(resultado)    
