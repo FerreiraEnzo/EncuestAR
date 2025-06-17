@@ -1,14 +1,14 @@
-from src.graficos_pag_3 import (
+from src.modulos_streamlit.P3.graficos_pag_3 import (
     grafico_mediana_y_media_edad,
     grafico_edad_promedio_x_aglomerado,
     grafico_distribucion_poblacion,
     graficar_dependencia_demografica,
 )
-from src.funciones_pag_3 import (
+from src.modulos_streamlit.P3.funciones_pag_3 import (
     calcular_dependencia_demografica,
     obtener_aglomerados,
 )
-from src.funciones_pag_5 import obtener_periodos_disponibles
+from src.modulos_streamlit.P5.funciones_pag_5 import obtener_periodos_disponibles
 from src.verificador import evaluar
 
 import streamlit as st
@@ -31,9 +31,9 @@ else:
     tabs = st.tabs(
         [
             "Distribución de la población",
-            "Edad promedio por aglomerado",  
+            "Edad promedio por aglomerado",
             "Dependencia Demográfica",
-            "Edad media y mediana"
+            "Edad media y mediana",
         ]
     )
 
@@ -49,7 +49,9 @@ else:
             anios = sorted(anio_trimestres_dict.keys())
             anio = st.selectbox("Seleccione un año.", anios)
 
-            trimestre = st.selectbox("Seleccione un trimestre.", anio_trimestres_dict[anio]) 
+            trimestre = st.selectbox(
+                "Seleccione un trimestre.", anio_trimestres_dict[anio]
+            )
 
             figura = grafico_distribucion_poblacion(INDIVIDUAL_FILE, anio, trimestre)
             st.pyplot(figura)
@@ -67,7 +69,6 @@ else:
         )
         st.markdown(f"Período: {trimestre}° trimestre de {año}")
         st.pyplot(grafico_edad)
-
 
     with tabs[2]:
         st.subheader("Dependencia Demográfica")
@@ -93,13 +94,12 @@ else:
         # Grafico y muestro el resultado
         fig = graficar_dependencia_demografica(resultado)
         st.pyplot(fig)
-       
+
     with tabs[3]:
-         # Cargar el gráfico de edad media y mediana
+        # Cargar el gráfico de edad media y mediana
         st.subheader("Edad media y mediana")
         st.write(
             "El siguiente gráfico muestra la edad media y la mediana de los individuos por periodo (año - trimestre)."
         )
         grafico = grafico_mediana_y_media_edad(INDIVIDUAL_FILE)
         st.pyplot(grafico, clear_figure=True)
-

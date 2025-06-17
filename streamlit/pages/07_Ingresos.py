@@ -1,13 +1,18 @@
 import streamlit as st
 from src.constants import HOGAR_FILE, CANASTA_FILE
 from src.verificador import evaluar
-from src.funciones_pag_5 import obtener_periodos_disponibles
+from src.modulos_streamlit.P5.funciones_pag_5 import obtener_periodos_disponibles
 import pandas as pd
-from src.funciones_pag_7 import filtrar_canasta, calcular_porcentajes
+from src.modulos_streamlit.P7.funciones_pag_7 import (
+    filtrar_canasta,
+    calcular_porcentajes,
+)
 
 st.title("Ingresos")
 st.divider()
-st.markdown("*En esta sección se visualizará información relacionada a los ingresos de la población argentina según la EPH.*")
+st.markdown(
+    "*En esta sección se visualizará información relacionada a los ingresos de la población argentina según la EPH.*"
+)
 
 if not evaluar(HOGAR_FILE):
     st.warning(
@@ -24,9 +29,9 @@ else:
     df_canasta = pd.read_csv(CANASTA_FILE, sep=",", low_memory=False)
 
     df_filtrado = df_hogares[
-        (df_hogares["ANO4"] == int(año_seleccionado)) & 
-        (df_hogares["TRIMESTRE"] == int(trimestre_seleccionado)) & 
-        (df_hogares["IX_TOT"] == 4)
+        (df_hogares["ANO4"] == int(año_seleccionado))
+        & (df_hogares["TRIMESTRE"] == int(trimestre_seleccionado))
+        & (df_hogares["IX_TOT"] == 4)
     ]
 
     # crear columnas con año y mes
@@ -34,12 +39,18 @@ else:
     df_canasta["Año"] = df_canasta["indice_tiempo"].dt.year
     df_canasta["Mes"] = df_canasta["indice_tiempo"].dt.month
 
-    df_canasta_filtrado = filtrar_canasta(df_canasta, año_seleccionado, trimestre_seleccionado)
+    df_canasta_filtrado = filtrar_canasta(
+        df_canasta, año_seleccionado, trimestre_seleccionado
+    )
 
-    porcentaje_pobres, porcentaje_indigentes, total_hogares = calcular_porcentajes(df_canasta_filtrado, df_filtrado)
+    porcentaje_pobres, porcentaje_indigentes, total_hogares = calcular_porcentajes(
+        df_canasta_filtrado, df_filtrado
+    )
 
     # Mostrar los resultados
-    st.subheader(f"Resultados para {año_seleccionado} - Trimestre {trimestre_seleccionado}")
+    st.subheader(
+        f"Resultados para {año_seleccionado} - Trimestre {trimestre_seleccionado}"
+    )
     st.write(f"Total de hogares: {total_hogares:.2f}")
     st.write(f"Porcentaje de hogares pobres: {porcentaje_pobres:.2f}%")
     st.write(f"Porcentaje de hogares indigentes: {porcentaje_indigentes:.2f}%")

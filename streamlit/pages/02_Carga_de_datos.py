@@ -1,7 +1,11 @@
 import streamlit as st
 import os
-from src.rango_fechas import desde_hasta, consistencia_de_datos, carga_de_datos
-from src.path_config import cargar_config, guardar_config
+from src.modulos_streamlit.rango_fechas import (
+    desde_hasta,
+    consistencia_de_datos,
+    carga_de_datos,
+)
+from src.modulos_streamlit.path_config import cargar_config, guardar_config
 
 st.title("Carga de Datos. ")
 st.divider()

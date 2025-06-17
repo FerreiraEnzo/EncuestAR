@@ -1,6 +1,9 @@
 import matplotlib.pyplot as plt
-from src.funciones_pag_5 import calcular_tasa_de_desempleo, calcular_tasa_de_empleo
-from src.funciones_pag_3 import obtener_aglomerados
+from .funciones_pag_5 import (
+    calcular_tasa_de_desempleo,
+    calcular_tasa_de_empleo,
+)
+from src.modulos_streamlit.P3.funciones_pag_3 import obtener_aglomerados
 from src.constants import CORDS
 import json
 import folium
@@ -54,7 +57,7 @@ def grafico_desocupados_por_nivel(df_resultado, año, trimestre):
     barras = ax.barh(
         df_resultado["Nivel educativo"],
         df_resultado["Cantidad de personas"],
-        color=colores[:len(df_resultado)]
+        color=colores[: len(df_resultado)],
     )
 
     for barra in barras:
@@ -63,9 +66,9 @@ def grafico_desocupados_por_nivel(df_resultado, año, trimestre):
             width + max(df_resultado["Cantidad de personas"]) * 0.01,
             barra.get_y() + barra.get_height() / 2,
             f"{int(width):,}",
-            va='center',
+            va="center",
             fontsize=9,
-            weight="bold"
+            weight="bold",
         )
 
     ax.set_title(
@@ -78,6 +81,7 @@ def grafico_desocupados_por_nivel(df_resultado, año, trimestre):
     ax.set_ylabel("Nivel educativo")
     plt.tight_layout()
     return fig
+
 
 def grafico_tasa_de_desempleo(df, aglomerado):
     """
@@ -169,6 +173,7 @@ def mapa_tasas(choice, index, color):
 
     return m
 
+
 def graficar_tabla_ocupacion(df_ocupacion):
     """
     Genera una tabla con el total de personas ocupadas y
@@ -182,7 +187,13 @@ def graficar_tabla_ocupacion(df_ocupacion):
 
     # Reordenar columnas para que el nombre quede primero
     df_final = df_ocupacion[
-        ["Aglomerado", "Total_ocupados", "Empleo_estatal", "Empleo_privado", "Otro_tipo"]
+        [
+            "Aglomerado",
+            "Total_ocupados",
+            "Empleo_estatal",
+            "Empleo_privado",
+            "Otro_tipo",
+        ]
     ]
 
     return df_final

@@ -1,5 +1,5 @@
 import pandas as pd
-from .funciones_pag_3 import obtener_aglomerados
+from src.modulos_streamlit.P3.funciones_pag_3 import obtener_aglomerados
 
 
 def cuantos_años(df_hogares):
@@ -102,6 +102,7 @@ def baño_en_el_hogar(df_hogares):
 
     return resultado
 
+
 def obtener_regimen_tenencia():
     """
     Return:
@@ -115,8 +116,9 @@ def obtener_regimen_tenencia():
         5: "Ocupante en relación de dependencia",
         6: "Ocupante gratuito (con permiso)",
         7: "Ocupante de hecho (sin permiso)",
-        8: "Está en sucesión"
+        8: "Está en sucesión",
     }
+
 
 def evolucion_regimen_de_tenencia(df_hogares, cod_aglomerado, tenencias_seleccionadas):
     """
@@ -208,13 +210,12 @@ def tipos_de_vivienda(df_hogares):
         pd.DataFrame: DataFrame con columnas 'Tipo de vivienda' y 'Porcentaje (%)'.
     """
 
-
     tipos_vivienda = {
         1: "Casa",
         2: "Departamento",
         3: "Pieza en inquilinato",
         4: "Pieza en hotel/pensión",
-        5: "Local no construido para habitación"
+        5: "Local no construido para habitación",
     }
 
     # Calculo total para porcentaje
@@ -229,7 +230,7 @@ def tipos_de_vivienda(df_hogares):
     # Reemplazar los códigos por los nombres correspondientes
     df_tipo["Tipo de vivienda"] = df_tipo["IV1"].map(tipos_vivienda)
 
-    # Ordeno de manera descendente 
+    # Ordeno de manera descendente
     df_tipo = df_tipo.sort_values(by="Porcentaje (%)", ascending=False)
 
     return df_tipo
@@ -239,26 +240,30 @@ def viviendas_en_villa_de_emergencia(df_hogares):
     """
     Calcula la cantidad de viviendas en villas de emergencia por aglomerado,
     así como el porcentaje de estas respecto al total de viviendas en cada aglomerado.
-    
+
     Args:
         df_hogares (pd.DataFrame): DataFrame con datos de hogares.
-        
+
     Returns:
         pd.DataFrame: DataFrame con columnas 'AGLOMERADO', 'Viviendas en villa de emergencia' y 'Porcentaje (%)'.
     """
     # Total de viviendas por trimestre, por aglomerado
     total_trimestres = (
-        df_hogares.groupby(["ANO4", "TRIMESTRE", "AGLOMERADO"])["PONDERA"].sum().reset_index()
+        df_hogares.groupby(["ANO4", "TRIMESTRE", "AGLOMERADO"])["PONDERA"]
+        .sum()
+        .reset_index()
     )
     # Obtener el trimestre con mayor cantidad de viviendas por aglomerado
     max_totales = total_trimestres.groupby("AGLOMERADO")["PONDERA"].max()
-    
-    # Viviendas en villa de emergencia (IV12_3 == 1) por trimestre, por aglomerado 
-    villas_df = df_hogares[df_hogares['IV12_3'] == 1]
+
+    # Viviendas en villa de emergencia (IV12_3 == 1) por trimestre, por aglomerado
+    villas_df = df_hogares[df_hogares["IV12_3"] == 1]
     villas_trimestres = (
-        villas_df.groupby(["ANO4", "TRIMESTRE", "AGLOMERADO"])["PONDERA"].sum().reset_index()
+        villas_df.groupby(["ANO4", "TRIMESTRE", "AGLOMERADO"])["PONDERA"]
+        .sum()
+        .reset_index()
     )
-    
+
     # Obtener el trimestre con mayor cantidad de viviendas en villa por aglomerado
     max_villas = villas_trimestres.groupby("AGLOMERADO")["PONDERA"].max()
 
@@ -267,8 +272,13 @@ def viviendas_en_villa_de_emergencia(df_hogares):
     resultado["Viviendas en villa de emergencia"] = max_villas
     resultado["Total viviendas"] = max_totales
     resultado["Porcentaje (%)"] = (
-        (resultado["Viviendas en villa de emergencia"] / resultado["Total viviendas"]) * 100
+        (resultado["Viviendas en villa de emergencia"] / resultado["Total viviendas"])
+        * 100
     ).round(2)
-    resultado = resultado.sort_values("Viviendas en villa de emergencia", ascending=False)
+    resultado = resultado.sort_values(
+        "Viviendas en villa de emergencia", ascending=False
+    )
     resultado = resultado.reset_index()
-    return resultado[["AGLOMERADO", "Viviendas en villa de emergencia", "Porcentaje (%)"]]
+    return resultado[
+        ["AGLOMERADO", "Viviendas en villa de emergencia", "Porcentaje (%)"]
+    ]

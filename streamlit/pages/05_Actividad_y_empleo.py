@@ -5,22 +5,22 @@ from src.constants import CORDS
 from pathlib import Path
 from src.verificador import evaluar
 from src.constants import INDIVIDUAL_FILE
-from src.funciones_pag_3 import obtener_aglomerados
-from src.funciones_pag_5 import (
+from src.modulos_streamlit.P3.funciones_pag_3 import obtener_aglomerados
+from src.modulos_streamlit.P5.funciones_pag_5 import (
     obtener_periodos_disponibles,
     calcular_desocupados_por_nivel,
     color_tasa_desempleo,
     color_tasa_empleo,
     calcular_tasa_de_empleo,
     calcular_tasa_de_desempleo,
-    calcular_empleo_por_tipo
+    calcular_empleo_por_tipo,
 )
-from src.graficos_pag_5 import (
+from src.modulos_streamlit.P5.graficos_pag_5 import (
     grafico_tasa_de_desempleo,
     grafico_desocupados_por_nivel,
     grafico_tasa_de_empleo,
     mapa_tasas,
-    graficar_tabla_ocupacion
+    graficar_tabla_ocupacion,
 )
 import folium
 from streamlit_folium import st_folium
@@ -49,7 +49,7 @@ else:
     with tabs[0]:
         st.subheader("Personas desocupadas")
         st.write(
-            "El siguiente gráfico muestra la cantidad de personas desocupadas" \
+            "El siguiente gráfico muestra la cantidad de personas desocupadas"
             " según sus estudios alcanzados, para un año y trimestre seleccionado."
         )
         periodos_disponibles = obtener_periodos_disponibles(INDIVIDUAL_FILE)
@@ -72,7 +72,7 @@ else:
     with tabs[1]:
         st.subheader("Tasa de desempleo por aglomerado")
         st.write(
-            "El siguiente gráfico muestra la evolución del desempleo (tasa de desempleo)" \
+            "El siguiente gráfico muestra la evolución del desempleo (tasa de desempleo)"
             " a lo largo del tiempo, para un aglomerado seleccionado o para todo el país."
         )
         # Obtengo diccionario de aglomerados
@@ -94,7 +94,7 @@ else:
     with tabs[2]:
         st.subheader("Tasa de empleo por aglomerado")
         st.write(
-            "El siguiente gráfico muestra la evolución del empleo (tasa de empleo)" \
+            "El siguiente gráfico muestra la evolución del empleo (tasa de empleo)"
             " a lo largo del tiempo, para un aglomerado seleccionado o para todo el país."
         )
         # Obtengo diccionario de aglomerados
@@ -116,16 +116,21 @@ else:
     with tabs[3]:
         st.subheader("Personas ocupadas y su tipo de ocupación por aglomerado")
         st.write(
-            "La siguiente tabla muestra el total de personas ocupadas, y el porcentaje de personas " \
+            "La siguiente tabla muestra el total de personas ocupadas, y el porcentaje de personas "
             "con empleo estatal, privado y otro, según aglomerado."
         )
 
         df_resultado = calcular_empleo_por_tipo(df)
-        tabla = graficar_tabla_ocupacion(df_resultado)  
+        tabla = graficar_tabla_ocupacion(df_resultado)
 
-        columnas = ["Aglomerado", "Total_ocupados", "Empleo_estatal", "Empleo_privado", "Otro_tipo"]
+        columnas = [
+            "Aglomerado",
+            "Total_ocupados",
+            "Empleo_estatal",
+            "Empleo_privado",
+            "Otro_tipo",
+        ]
         st.table(tabla[columnas])
-    
 
     with tabs[4]:
         st.subheader("Mapa de tasa de empleo y desempleo")

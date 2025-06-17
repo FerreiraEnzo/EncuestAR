@@ -2,7 +2,7 @@ import streamlit as st
 import pandas as pd
 from src.constants import HOGAR_FILE
 from src.verificador import evaluar
-from src.funciones_pag_4 import (
+from src.modulos_streamlit.P4.funciones_pag_4 import (
     cuantos_años,
     hogares_entrevistados,
     material_predominante_pisos,
@@ -12,12 +12,12 @@ from src.funciones_pag_4 import (
     tipos_de_vivienda,
     viviendas_en_villa_de_emergencia,
 )
-from src.graficos_pag_4 import (
+from src.modulos_streamlit.P4.graficos_pag_4 import (
     grafico_hogar_con_baño_en_la_vivienda,
     grafico_regimen_de_tenencia,
     grafico_tipo_de_viviendas,
 )
-from src.funciones_pag_3 import obtener_aglomerados
+from src.modulos_streamlit.P3.funciones_pag_3 import obtener_aglomerados
 
 st.title("Características de la vivienda")
 st.markdown(
@@ -56,8 +56,9 @@ else:
 
     with tabs[1]:
         st.subheader("Proporción de viviendas según su tipo")
-        st.write("El siguiente gráfico muestra la proporción de viviendas según su tipo." \
-                " Se omiten los tipos de vivienda con porcentaje menor al 3%."
+        st.write(
+            "El siguiente gráfico muestra la proporción de viviendas según su tipo."
+            " Se omiten los tipos de vivienda con porcentaje menor al 3%."
         )
         df_tipos = tipos_de_vivienda(df_hogares)
         fig = grafico_tipo_de_viviendas(df_tipos)
@@ -68,8 +69,10 @@ else:
         df_materiales_aglomerado = material_predominante_pisos(df_hogares)
 
         st.subheader("Material predominante por aglomerado.")
-        st.write("La siguiente tabla muestra el material predominante en los pisos interiores" \
-                " de las viviendas, para cada aglomerado.")
+        st.write(
+            "La siguiente tabla muestra el material predominante en los pisos interiores"
+            " de las viviendas, para cada aglomerado."
+        )
         st.table(df_materiales_aglomerado.reset_index(drop=True))
 
     with tabs[3]:
@@ -77,8 +80,10 @@ else:
         st.subheader(
             "Proporción de hogares con baño dentro de la vivienda por aglomerado."
         )
-        st.write("El siguiente gráfico muestra la proporción de viviendas que disponen" \
-                " de baño dentro del hogar en el año seleccionado.")
+        st.write(
+            "El siguiente gráfico muestra la proporción de viviendas que disponen"
+            " de baño dentro del hogar en el año seleccionado."
+        )
         grafico = grafico_hogar_con_baño_en_la_vivienda(df_hogares)
         st.pyplot(grafico)
 
@@ -121,8 +126,8 @@ else:
         # porcentaje de viviendas en villas de emergencia
         st.subheader("Porcentaje de viviendas en villas de emergencia")
         st.write(
-            "La siguiente tabla muestra de manera decreciente la cantidad de viviendas ubicadas en villa" \
-            " de emergencia por aglomerado y el porcentaje con respecto al total, " \
+            "La siguiente tabla muestra de manera decreciente la cantidad de viviendas ubicadas en villa"
+            " de emergencia por aglomerado y el porcentaje con respecto al total, "
             "para un año seleccionado."
         )
         aglomerados = obtener_aglomerados()
@@ -134,8 +139,8 @@ else:
         # porcentaje de viviendas por condicion de habitabilidad
         st.subheader('Porcentaje de viviendas por la condicion de "Habitabilidad"')
         st.text(
-            "La siguiente tabla muestra el porcentaje de viviendas según su condición" \
-            " de Habitabilidad por cada aglomerado. Al finalizar, podrá encontrar un" \
+            "La siguiente tabla muestra el porcentaje de viviendas según su condición"
+            " de Habitabilidad por cada aglomerado. Al finalizar, podrá encontrar un"
             " botón que permitirá descargar dicha tabla en formato CSV."
         )
         tabla = cond_de_habitabilidad(df_hogares)

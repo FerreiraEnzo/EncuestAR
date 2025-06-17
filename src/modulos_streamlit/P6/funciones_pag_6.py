@@ -1,6 +1,7 @@
 import pandas as pd
 from src.procesamientos import procesar4
-from .funciones_pag_3 import obtener_aglomerados
+from src.modulos_streamlit.P3.funciones_pag_3 import obtener_aglomerados
+
 
 def contar_por_nivel_educativo(df_filtrado):
     """Crea una serie con los valores unicos del nivel y cuantas personas lo alcanzaron.
@@ -31,6 +32,7 @@ def contar_por_nivel_educativo(df_filtrado):
 
     return conteo
 
+
 def definir_rango_etario(edad):
     """
     Asigna un rango etario basado en la edad.
@@ -52,7 +54,7 @@ def definir_rango_etario(edad):
         Devuelve None si la edad es menor a 20 o no cumple ninguna condición.
     """
     rango = None
-    if  20 <= edad < 30:
+    if 20 <= edad < 30:
         rango = "20-29"
     elif 30 <= edad < 40:
         rango = "30-39"
@@ -63,6 +65,7 @@ def definir_rango_etario(edad):
     elif edad >= 60:
         rango = "60+"
     return rango
+
 
 def calcular_nivel_educativo_comun_por_rango_etario(df):
     """
@@ -104,6 +107,7 @@ def calcular_nivel_educativo_comun_por_rango_etario(df):
     comun["NIVEL_ED"] = comun["NIVEL_ED"].map(obtener_nivel_educ)
     return comun
 
+
 def generar_ranking_dataframe():
     """
     Ejecuta la función procesar4 (inciso 4 de la sección B del TI parte 1),
@@ -115,7 +119,7 @@ def generar_ranking_dataframe():
     ranking, periodo = procesar4()
     if not ranking:
         return None
-    
+
     # Convierto el ranking en un dataframe
     df = pd.DataFrame(ranking, columns=["Aglomerado", "Porcentaje"])
 
@@ -125,6 +129,7 @@ def generar_ranking_dataframe():
     df["Porcentaje"] = df["Porcentaje"].round(2)
 
     return df, periodo
+
 
 def calcular_alfabetismo(df):
     """
@@ -146,28 +151,25 @@ def calcular_alfabetismo(df):
         DataFrame con columnas: ['AÑO', '% Capaces', '% Incapaces']
     """
 
-    # Filtro el DataFrame 
-    df_filtrado = df[df['CH06'] > 6]
+    # Filtro el DataFrame
+    df_filtrado = df[df["CH06"] > 6]
 
-    resultados = []  
+    resultados = []
 
-    # Agrupo por año  
+    # Agrupo por año
     for año, datos_del_año in df_filtrado.groupby("ANO4"):
 
-        total_ponderado = datos_del_año['PONDERA'].sum()
-        capaces = datos_del_año[datos_del_año['CH09'] == 1]['PONDERA'].sum()
-        incapaces = datos_del_año[datos_del_año['CH09'] == 2]['PONDERA'].sum()
- 
-       
+        total_ponderado = datos_del_año["PONDERA"].sum()
+        capaces = datos_del_año[datos_del_año["CH09"] == 1]["PONDERA"].sum()
+        incapaces = datos_del_año[datos_del_año["CH09"] == 2]["PONDERA"].sum()
+
         pct_capaces = (capaces / total_ponderado) * 100
         pct_incapaces = (incapaces / total_ponderado) * 100
 
         # Guardo el resultado de este año en la lista
-        resultados.append({
-            "AÑO": año,
-            "% Capaces": pct_capaces,
-            "% Incapaces": pct_incapaces
-        })
+        resultados.append(
+            {"AÑO": año, "% Capaces": pct_capaces, "% Incapaces": pct_incapaces}
+        )
 
     # Convierto la lista de resultados en un DataFrame ordenado por año
     resultados_df = pd.DataFrame(resultados).sort_values("AÑO").reset_index(drop=True)

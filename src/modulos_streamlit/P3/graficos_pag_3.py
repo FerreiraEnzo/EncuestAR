@@ -1,5 +1,10 @@
-from .funciones_pag_3 import edad_promedio_x_aglomerado, ultimo_periodo, media_ponderada, mediana_ponderada, obtener_aglomerados
-from .constants import INDIVIDUAL_FILE
+from .funciones_pag_3 import (
+    edad_promedio_x_aglomerado,
+    ultimo_periodo,
+    media_ponderada,
+    mediana_ponderada,
+    obtener_aglomerados,
+)
 import matplotlib.pyplot as plt
 import pandas as pd
 
@@ -29,12 +34,7 @@ def grafico_edad_promedio_x_aglomerado(path):
     # Figura y gráfico
     figura, ax = plt.subplots(figsize=(10, 12))
 
-    ax.barh(
-        df["Aglomerado"],
-        df["Edad Promedio"],
-        color="#23516B",
-        edgecolor="#062133"
-    )
+    ax.barh(df["Aglomerado"], df["Edad Promedio"], color="#23516B", edgecolor="#062133")
 
     ax.set_xlabel("Edad Promedio", fontsize=12)
     ax.set_ylabel("Aglomerado", fontsize=12)
@@ -47,11 +47,11 @@ def grafico_edad_promedio_x_aglomerado(path):
 
 def grafico_mediana_y_media_edad(path):
     """
-    Genera un gráfico de línea con la evolución de la edad media y la mediana de edad 
+    Genera un gráfico de línea con la evolución de la edad media y la mediana de edad
     por año y trimestre a partir de un archivo CSV.
 
-    El CSV debe contener al menos las columnas 'ANO4' (año), 'TRIMESTRE' (trimestre), 
-    'CH06' (edad) y 'PONDERA' (peso para cálculo ponderado). Se calcula la media y mediana 
+    El CSV debe contener al menos las columnas 'ANO4' (año), 'TRIMESTRE' (trimestre),
+    'CH06' (edad) y 'PONDERA' (peso para cálculo ponderado). Se calcula la media y mediana
     ponderada por año y trimestre, y luego se grafica la serie temporal.
 
     Args:
@@ -65,12 +65,14 @@ def grafico_mediana_y_media_edad(path):
     for (año, trimestre), grupo in df.groupby(["ANO4", "TRIMESTRE"]):
         media = media_ponderada(grupo)
         mediana = mediana_ponderada(grupo)
-        resultados.append({
-            "AÑO": año,
-            "TRIMESTRE": trimestre,
-            "EDAD MEDIA": media,
-            "MEDIANA EDAD": mediana
-        })
+        resultados.append(
+            {
+                "AÑO": año,
+                "TRIMESTRE": trimestre,
+                "EDAD MEDIA": media,
+                "MEDIANA EDAD": mediana,
+            }
+        )
     resumen = pd.DataFrame(resultados)
     # Convertir el año y trimestre a un formato de periodo
     resumen["periodo"] = (

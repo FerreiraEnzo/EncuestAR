@@ -1,4 +1,4 @@
-from .constants import CONFIG_FILE, FILE_DIRECTORY
+from src.constants import CONFIG_FILE, FILE_DIRECTORY
 import json
 import os
 

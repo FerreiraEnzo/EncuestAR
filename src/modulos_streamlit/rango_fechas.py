@@ -1,8 +1,8 @@
 import csv
-from .constants import FILE_DIRECTORY, HOGAR_FILE, INDIVIDUAL_FILE
-from .merge import diferenciarArch, UnirArchivos
-from .verificador import evaluar
-from .armador_columnas import armar_columnas_ind, armar_columnas_hog
+from src.constants import FILE_DIRECTORY, HOGAR_FILE, INDIVIDUAL_FILE
+from src.merge import diferenciarArch, UnirArchivos
+from src.verificador import evaluar
+from src.armador_columnas import armar_columnas_ind, armar_columnas_hog
 
 
 def consistencia_de_datos(PATH):

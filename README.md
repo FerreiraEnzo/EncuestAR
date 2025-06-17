@@ -41,7 +41,7 @@ Este proyecto consiste en el **análisis**, **limpieza** y **consulta** de una b
 
 > Para este programa se recomienda utilizar un entorno virtual.
 
-### Como crear un entorno virtual
+### 💻Como crear un entorno virtual
 
 1. Para crearlo debreremos introducir en la terminal de confianza (como bash) lo siguiente:
    - Windows: py -m venv venv
@@ -155,9 +155,11 @@ Si se ingresa una ruta inválida o no se encuentran los archivos requeridos, la 
 
 Es probable que al querer ejecutar la pagina de streamlit, esta misma marque que no ha encontrado la carpeta `src`, para solucionarlo en `Inicio.py` debes copiar el siguiente codigo:
 
-> Import sys
-> Import os
-> os.path.append(os.path.abspath(os.path.join(os.path.dirname(**file**),'..')))
+```
+ Import sys
+ Import os
+ os.path.append(os.path.abspath(os.path.join(os.path.dirname(**file**),'..')))
+```
 
 ---
 
