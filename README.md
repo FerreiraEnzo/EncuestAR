@@ -39,6 +39,17 @@ Este proyecto consiste en el **análisis**, **limpieza** y **consulta** de una b
    pip install -r requirements.txt
    ```
 
+> Para este programa se recomienda utilizar un entorno virtual.
+
+### Como crear un entorno virtual
+
+1. Para crearlo debreremos introducir en la terminal de confianza (como bash) lo siguiente:
+   - Windows: py -m venv venv
+   - linux/Mac: phyton -m venv venv
+2. Para activar el entorno en `1.` debereos introducir:
+   - Windows: venv\Scripts\activate
+   - Linux: source venv/bin/activate
+
 ## ⚠️ Aclaraciones importantes sobre la estructura del proyecto
 
 - En el módulo de **merge** (donde se combinan los archivos), es **obligatorio** que las importaciones de `constants` se hagan usando **import relativo**:
@@ -107,9 +118,11 @@ Se utilizaron cinco columnas clave, cuyos valores son 1, 2 (y en algunos casos 3
   - `IV8 = 2`
 
 ---
+
 ## Algunas aclaraciones - Parte 2
 
 ### Configuración inicial: Ruta de los datos
+
 Para que la aplicación funcione correctamente, es necesario **indicar la ubicación (path)** donde se encuentran los archivos de la EPH. Esta configuración se realiza desde la sección **"Carga de datos"** en el menú lateral izquierdo.
 
 > 🗂️ **Archivos requeridos:**  
@@ -122,28 +135,39 @@ Para que la aplicación funcione correctamente, es necesario **indicar la ubicac
 > Donde `TXXX` representa el trimestre y año (por ejemplo: `T223` es el segundo trimestre de 2023).
 
 ### ¿Dónde configurar la ruta?
-Al final del menú lateral izquierdo, encontrarás la sección **"Configuración"**, donde deberás ingresar la **ruta de la carpeta local** que contiene los archivos `.txt`.  
-Por ejemplo: 
 
-  ```
-  C:\Users\Nombre\project\files
-  ```
+Al final del menú lateral izquierdo, encontrarás la sección **"Configuración"**, donde deberás ingresar la **ruta de la carpeta local** que contiene los archivos `.txt`.  
+Por ejemplo:
+
+```
+C:\Users\Nombre\project\files
+```
 
 Una vez ingresada, presioná el botón **"Guardar ruta"**.
 
 ### ⚠️ Validación de ruta
+
 Si se ingresa una ruta inválida o no se encuentran los archivos requeridos, la aplicación mostrará el siguiente mensaje:
+
 > **Seleccione una ruta correcta.**
+
+### ❗ Error en pagina de inicio
+
+Es probable que al querer ejecutar la pagina de streamlit, esta misma marque que no ha encontrado la carpeta `src`, para solucionarlo en `Inicio.py` debes copiar el siguiente codigo:
+
+> Import sys
+> Import os
+> os.path.append(os.path.abspath(os.path.join(os.path.dirname(**file**),'..')))
 
 ---
 
 ## 🛠️ Herramientas utilizadas
 
 - **Python >= 3.9** (desarrollado con Python 3.12.9)
-- **Jupyter Notebook**  – para pruebas en la parte 1
-- **Pandas**  - para manipulación y análisis de datos
-- **Folium**  - para visualización de mapas
-- **Matplotlib**  - para gráficos estadísticos
+- **Jupyter Notebook** – para pruebas en la parte 1
+- **Pandas** - para manipulación y análisis de datos
+- **Folium** - para visualización de mapas
+- **Matplotlib** - para gráficos estadísticos
 - **Streamlit** - para desarrollo de la aplicación web interactiva
 
 ---

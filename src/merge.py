@@ -30,6 +30,7 @@ def UnirArchivos(archivos, PATH_FILE, salidaFinal=DEFAULT_OUT):
     """Une los archivos de la lista pasada por parametro y lo pone en el path de salidaFinal.
 
     Args:
+        PATH_FILE(str): ruta sobre la cual busca los archivos.
         archivos (list): lista de los archivos a unir.
         salidaFinal (str): Path donde se guardan los archivos. Si no se coloca ninguna salida la salida default es DEFAULT_OUT
     """

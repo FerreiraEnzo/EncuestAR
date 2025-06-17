@@ -1,5 +1,6 @@
 from constants import VIVIENDASPROPIAS, TOTALVIVIENDAS, OCUPSINBAÑO
 
+
 def imprimirprocesar1(ultimos_trim):
     for año in sorted(ultimos_trim.keys()):
         trim, datos = ultimos_trim[año]
@@ -11,15 +12,15 @@ def imprimirprocesar1(ultimos_trim):
         porcentaje_no_saben = (no_saben / total) * 100
         print(f"Año {año} (Trimestre {trim}):")
         print(f"  Porcentaje que sabe leer y escribir: {porcentaje_saben:.2f}%")
-        print(
-            f"  Porcentaje que NO sabe leer y escribir: {porcentaje_no_saben:.2f}%"
-        )
+        print(f"  Porcentaje que NO sabe leer y escribir: {porcentaje_no_saben:.2f}%")
+
 
 def imprimirprocesar4(ranking):
     for pos, elem in enumerate(ranking, start=1):
         aglomerado = elem[0]
         porcentaje = elem[1]
         print(f"{pos}. Aglomerado {aglomerado}: {porcentaje:.2f}%")
+
 
 def imprimirprocesar5y6(dic_aglomerados):
     print("/" * 10, "Viviendas ocupadas por los propietarios", "/" * 10)
@@ -31,6 +32,7 @@ def imprimirprocesar5y6(dic_aglomerados):
     print(
         f"El aglomerado con mayor cantidad de viviendas con más de dos ocupantes y sin baño es {maximo[0]} con un total de {maximo[1][OCUPSINBAÑO]} viviendas."
     )
+
 
 def imprimirprocesar7(dic_aglomerados):
     for agl in dic_aglomerados:
@@ -44,10 +46,12 @@ def imprimirprocesar7(dic_aglomerados):
                 f"aglomerado: {agl} tiene {terciario:.2f}% que  hayan cursado al menos en nivel universitario o superior."
             )
 
+
 def imprimirprocesar8(regiones_ordenadas):
     print("Región | % Personas en hogares inquilinos")
     for region, porcentaje in regiones_ordenadas:
         print(f"{region}     | {porcentaje:.2f}%")
+
 
 def centrar(algo):
     """Centra hacia la izquierda un dato pasado por parametro
@@ -65,6 +69,7 @@ def centrar(algo):
     else:
         espacios -= len(algo)
     return algo + " " * espacios
+
 
 def imprimirprocesar9(aglomerado):
     """Imprime la tabla del diccionario pasado por parametro.
@@ -97,14 +102,12 @@ def imprimirprocesar9(aglomerado):
                     print(centrar(niveles[nivel]), end="|")
                 else:
                     print(centrar(0), end="|")
-                
+
 
 def imprimirprocesar10(diccionario, a, b):
     total = 0
     cumple = 1
-    print(
-        f"{'Año':^10}{'Trimestre':^15}{'Aglomerado A':>23}{'Aglomerado B':>20}"
-    )
+    print(f"{'Año':^10}{'Trimestre':^15}{'Aglomerado A':>23}{'Aglomerado B':>20}")
     print("-" * 71)
     for año, trimestres in diccionario.items():
         for trimestre, aglomerados in trimestres.items():
