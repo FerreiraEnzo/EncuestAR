@@ -3,6 +3,7 @@ from src.constants import HOGAR_FILE, CANASTA_FILE
 from src.verificador import evaluar
 from src.funciones_pag_5 import obtener_periodos_disponibles
 import pandas as pd
+from src.funciones_pag_7 import filtrar_canasta, calcular_porcentajes
 
 st.title("Ingresos")
 st.divider()
@@ -28,36 +29,14 @@ else:
         (df_hogares["IX_TOT"] == 4)
     ]
 
-    trimestre_meses = {
-        1: [1, 2, 3],
-        2: [4, 5, 6],
-        3: [7, 8, 9],
-        4: [10, 11, 12]
-    }
-
     # crear columnas con año y mes
     df_canasta["indice_tiempo"] = pd.to_datetime(df_canasta["indice_tiempo"])
     df_canasta["Año"] = df_canasta["indice_tiempo"].dt.year
     df_canasta["Mes"] = df_canasta["indice_tiempo"].dt.month
 
-    meses = trimestre_meses[int(trimestre_seleccionado)]
+    df_canasta_filtrado = filtrar_canasta(df_canasta, año_seleccionado, trimestre_seleccionado)
 
-    df_canasta_filtrado = df_canasta[
-        (df_canasta["Año"] == int(año_seleccionado)) & 
-        (df_canasta["Mes"].isin(meses))
-    ]
-
-    #promedio de la canasta basica para todos los meses del trimestre
-    canasta_promedio = df_canasta_filtrado.drop(columns=["indice_tiempo", "Año", "Mes"]).mean()
-
-    # Calcular el ingreso total del hogar
-    total_hogares = df_filtrado["PONDERA"].sum()
-    pobres = df_filtrado.loc[df_filtrado["ITF"] < canasta_promedio["linea_pobreza"], "PONDERA"].sum()
-    indigentes = df_filtrado.loc[df_filtrado["ITF"] < canasta_promedio["linea_indigencia"], "PONDERA"].sum()
-
-    # Calcular los porcentajes
-    porcentaje_pobres = (pobres / total_hogares) * 100 if total_hogares > 0 else 0
-    porcentaje_indigentes = (indigentes / total_hogares) * 100 if total_hogares > 0 else 0
+    porcentaje_pobres, porcentaje_indigentes, total_hogares = calcular_porcentajes(df_canasta_filtrado, df_filtrado)
 
     # Mostrar los resultados
     st.subheader(f"Resultados para {año_seleccionado} - Trimestre {trimestre_seleccionado}")
